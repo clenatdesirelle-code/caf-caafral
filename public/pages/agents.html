@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAAFRAL — Hard Commodities Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════
+   TOKENS
+═══════════════════════════════ */
+:root{
+  --ink:#0D0A08;
+  --white:#FFFFFF;
+  --cream:#FAF7F2;
+  --sand:#F2E8D9;
+  --linen:#E8D8C0;
+  --cocoa:#3B1F0E;
+  --coffee:#6B4226;
+  --mocha:#9C6B50;
+  --beige-warm:#C4A882;
+  --green-dark:#2C4225;
+  --green-mid:#4A6741;
+  --green-light:#7AAD6B;
+  --muted:#7A6252;
+  --border:rgba(13,10,8,.1);
+  --border-strong:rgba(13,10,8,.22);
+
+  /* agent accent palette — Hubble-style strong colors */
+  --c-cocoa:#7B3F1E;
+  --c-coffee:#5C3810;
+  --c-cashew:#8B6914;
+  --c-rubber:#2D5A3D;
+  --c-eudr:#1E4D3A;
+  --c-contract:#1A2B4A;
+  --c-liveprice:#7A3010;
+  --c-logistics:#3D4A1A;
+  --c-quality:#4A1E2E;
+  --c-buyer:#1C3A4A;
+  --c-seller:#3D2810;
+  --c-credit:#1A3A1A;
+  --c-faq:#2E1A10;
+
+  --radius-sm:6px;
+  --radius:12px;
+  --radius-lg:20px;
+  --radius-xl:32px;
+
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-mono:'DM Mono',monospace;
+  --font-body:'Instrument Sans',sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--cocoa);border-radius:4px}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;width:100%;z-index:200;
+  padding:0 2.5rem;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  transition:background .3s;
+}
+.nav-logo{font-family:var(--font-display);font-size:18px;color:var(--ink);letter-spacing:.02em;text-decoration:none;font-weight:700}
+.nav-logo span{color:var(--coffee)}
+.nav-links{display:flex;gap:1.8rem;list-style:none;align-items:center}
+.nav-links a{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.lang-toggle{display:flex;border:1px solid var(--border-strong);border-radius:20px;overflow:hidden;gap:0}
+.lang-btn{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;padding:5px 12px;background:transparent;border:none;color:var(--muted);cursor:pointer;transition:all .2s}
+.lang-btn.active{background:var(--ink);color:var(--white)}
+.nav-cta{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;padding:8px 18px;background:var(--ink);color:#fff;border-radius:20px;text-decoration:none;transition:all .2s}
+.nav-cta:hover{background:var(--cocoa)}
+
+/* ─── HERO — full-screen scene ─── */
+#hero{
+  min-height:100vh;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:0 0 0;
+}
+.hero-scene{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,#2C1A0E 0%,#1A0D05 30%,#0D1A0A 65%,#1A2C14 100%);
+  overflow:hidden;
+}
+/* Animated grain overlay */
+.hero-scene::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  opacity:.5;pointer-events:none;z-index:1;
+}
+/* Warm light blobs */
+.hero-blob{
+  position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;
+}
+.hero-blob-1{width:600px;height:500px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(156,107,80,.25),transparent 70%);animation:blobDrift1 12s ease-in-out infinite}
+.hero-blob-2{width:500px;height:400px;bottom:-50px;right:10%;background:radial-gradient(circle,rgba(74,103,65,.2),transparent 70%);animation:blobDrift2 15s ease-in-out infinite}
+.hero-blob-3{width:300px;height:300px;top:30%;right:5%;background:radial-gradient(circle,rgba(107,66,38,.3),transparent 70%);animation:blobDrift1 18s ease-in-out infinite reverse}
+@keyframes blobDrift1{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+@keyframes blobDrift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,20px)}}
+
+/* Animated coffee steam */
+.hero-steam-wrap{position:absolute;bottom:0;left:0;right:0;z-index:2;pointer-events:none}
+
+/* Animated SVG scene inside hero */
+.hero-svg-scene{position:absolute;inset:0;z-index:2;pointer-events:none}
+
+/* Hero text layer */
+.hero-content{
+  position:relative;z-index:10;
+  padding:0 4rem 5rem;
+  max-width:800px;
+}
+.hero-eyebrow{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.55);margin-bottom:1.5rem;
+  opacity:0;animation:fadeUp .7s ease forwards .3s;
+  display:flex;align-items:center;gap:12px;
+}
+.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:rgba(255,255,255,.3)}
+.hero-title{
+  font-family:var(--font-display);font-size:clamp(3.2rem,7vw,6.5rem);
+  font-weight:700;line-height:1.02;color:#fff;
+  opacity:0;animation:fadeUp .9s ease forwards .5s;
+}
+.hero-title em{font-style:italic;color:var(--beige-warm)}
+.hero-sub{
+  font-size:17px;color:rgba(255,255,255,.65);max-width:500px;
+  margin-top:1.5rem;line-height:1.8;
+  opacity:0;animation:fadeUp .9s ease forwards .7s;
+}
+.hero-btns{
+  display:flex;gap:.75rem;margin-top:2.5rem;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .9s ease forwards .9s;
+}
+.btn-hero-primary{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  padding:14px 28px;background:#fff;color:var(--ink);border-radius:var(--radius);
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:500;
+  transition:all .22s;
+}
+.btn-hero-primary:hover{background:var(--sand);transform:translateY(-2px)}
+.btn-hero-ghost{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  padding:14px 28px;background:rgba(255,255,255,.08);color:#fff;border-radius:var(--radius);
+  border:1px solid rgba(255,255,255,.2);text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:all .22s;backdrop-filter:blur(8px);
+}
+.btn-hero-ghost:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4)}
+
+/* Scroll band at bottom of hero */
+.hero-scroll-band{
+  position:absolute;bottom:0;left:0;right:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4rem;height:52px;
+  background:rgba(255,255,255,.06);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.hero-topics{display:flex;gap:.5rem;align-items:center}
+.hero-topic-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-right:.5rem}
+.hero-topic-pill{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;
+  padding:4px 12px;border-radius:20px;
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.12);
+}
+.hero-scroll-hint{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.35);text-transform:uppercase}
+
+/* Stats floating strip */
+.stats-strip{
+  display:flex;background:var(--ink);
+}
+.stat-item{
+  flex:1;padding:2rem 2.5rem;border-right:1px solid rgba(255,255,255,.08);
+  text-align:center;
+}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:var(--font-display);font-size:2.4rem;color:var(--beige-warm);display:block;line-height:1}
+.stat-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:6px;display:block}
+
+/* ─── SECTIONS ─── */
+.section-wrap{padding:7rem 4rem;max-width:1280px;margin:0 auto}
+.section-label{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--mocha);margin-bottom:.8rem;display:flex;align-items:center;gap:10px;
+}
+.section-label::before{content:'';display:block;width:24px;height:1px;background:var(--mocha)}
+.section-title{
+  font-family:var(--font-display);font-size:clamp(2.2rem,4vw,3.5rem);
+  font-weight:700;line-height:1.1;color:var(--ink);
+}
+.section-title em{font-style:italic;color:var(--coffee)}
+.section-desc{color:var(--muted);font-size:15px;line-height:1.85;max-width:520px;margin-top:.75rem}
+
+/* ─── SCENE DIVIDERS between sections ─── */
+.scene-divider{
+  width:100%;height:220px;overflow:hidden;
+  position:relative;display:block;
+}
+
+/* ─── ANIMATED INTERLUDE — coffee table scene ─── */
+.interlude{
+  background:var(--cream);
+  padding:5rem 4rem;
+  overflow:hidden;
+  position:relative;
+}
+.interlude-inner{
+  max-width:1280px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;
+}
+.interlude-text .big-quote{
+  font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);
+  font-weight:700;line-height:1.15;color:var(--ink);
+  margin-bottom:1.5rem;
+}
+.interlude-text .big-quote em{font-style:italic;color:var(--coffee)}
+.interlude-text p{color:var(--muted);font-size:15px;line-height:1.85;max-width:440px}
+.interlude-scene{position:relative;height:380px}
+
+/* ─── PILLARS ─── */
+.pillars-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius);overflow:hidden;
+  margin-top:3.5rem;
+}
+.pillar-card{
+  background:var(--white);padding:2.5rem 2rem;
+  position:relative;overflow:hidden;cursor:default;
+  transition:background .3s,transform .3s;
+  border-right:1px solid var(--border-strong);
+}
+.pillar-card:last-child{border-right:none}
+.pillar-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--accent-color,var(--cocoa));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .4s ease;
+}
+.pillar-card:hover{background:var(--sand)}
+.pillar-card:hover::after{transform:scaleX(1)}
+.pillar-num{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:1.2rem}
+.pillar-icon{font-size:1.8rem;margin-bottom:.8rem;display:block}
+.pillar-name{font-family:var(--font-display);font-size:1.3rem;color:var(--ink);font-weight:700;margin-bottom:.2rem}
+.pillar-sub{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mocha);margin-bottom:1.2rem}
+.pillar-skills{list-style:none;display:flex;flex-direction:column;gap:8px}
+.pillar-skill{display:flex;flex-direction:column;gap:3px}
+.skill-name{font-size:12px;color:var(--ink)}
+.skill-bar-wrap{height:2px;background:rgba(13,10,8,.08);border-radius:2px;overflow:hidden}
+.skill-bar{height:100%;border-radius:2px;background:var(--accent-color,var(--cocoa));width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+/* ─── AGENTS — Hubble-style big color cards ─── */
+.agents-section{background:var(--cream);padding:7rem 4rem}
+.agents-inner{max-width:1280px;margin:0 auto}
+
+.agent-catalog{display:flex;flex-direction:column;gap:2.5rem;margin-top:3rem}
+.tier-block{display:flex;flex-direction:column;gap:1rem}
+.tier-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  padding-bottom:.6rem;border-bottom:1px solid var(--border);
+}
+.tier-label{font-family:var(--font-display);font-size:1.1rem;color:var(--ink)}
+.tier-price{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mocha)}
+.agent-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:12px;
+}
+/* Hubble-style big colorful agent cards */
+.agent-card{
+  background:var(--ac-bg, var(--sand));
+  color:var(--ac-text, var(--ink));
+  padding:1.5rem 1.25rem 1.75rem;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .25s,box-shadow .25s;
+  display:flex;flex-direction:column;gap:.4rem;text-align:left;
+  border-radius:var(--radius);border:none;
+  min-height:160px;
+}
+.agent-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.agent-card.active{outline:3px solid rgba(255,255,255,.6);outline-offset:-3px}
+.agent-card-icon{font-size:1.6rem;line-height:1;margin-bottom:.5rem;display:block}
+.agent-card-name{font-family:var(--font-display);font-size:1.05rem;font-weight:700;line-height:1.2;color:inherit}
+.agent-card-pain{font-size:11px;color:rgba(0,0,0,.55);line-height:1.5;margin-top:.3rem}
+.agent-card-pitch{font-family:var(--font-mono);font-size:9px;letter-spacing:.04em;line-height:1.5;font-style:italic;margin-top:auto;padding-top:.5rem;color:rgba(0,0,0,.45)}
+.agent-card-cta{
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.8);opacity:0;transition:opacity .25s;
+  position:absolute;bottom:.75rem;right:1rem;
+}
+.agent-card:hover .agent-card-cta,.agent-card.active .agent-card-cta{opacity:1}
+
+/* ─── CHAT ─── */
+.chat-wrap{margin-top:2.5rem}
+.chat-container{
+  border:1px solid var(--border-strong);border-radius:var(--radius-lg);
+  overflow:hidden;display:none;flex-direction:column;height:560px;
+  background:var(--white);box-shadow:0 4px 32px rgba(0,0,0,.06);
+}
+.chat-container.active{display:flex;animation:fadeIn .3s ease}
+.chat-header{
+  padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  background:var(--sand);
+}
+.agent-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chat-agent-name{font-family:var(--font-display);font-size:16px;color:var(--ink)}
+.chat-agent-status{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:var(--muted)}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.chat-messages{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;scroll-behavior:smooth}
+.chat-messages::-webkit-scrollbar{width:3px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--linen)}
+.msg{display:flex;gap:10px;animation:fadeIn .3s ease}
+.msg.user{flex-direction:row-reverse}
+.msg-bubble{
+  max-width:78%;padding:12px 16px;border-radius:var(--radius);
+  font-size:14px;line-height:1.65;
+}
+.msg.assistant .msg-bubble{background:var(--sand);border:1px solid var(--border);color:var(--ink)}
+.msg.user .msg-bubble{background:var(--cocoa);border:1px solid var(--cocoa);color:#fff}
+.msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:3px}
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:12px 16px;background:var(--sand);border:1px solid var(--border);border-radius:var(--radius);width:fit-content}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--mocha);animation:typingBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.quick-prompts{display:flex;gap:6px;flex-wrap:wrap;padding:.6rem 1.25rem;border-top:1px solid var(--border);background:rgba(250,247,242,.6)}
+.quick-btn{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;
+  padding:5px 12px;background:transparent;border:1px solid var(--border-strong);
+  border-radius:20px;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.quick-btn:hover{color:var(--cocoa);border-color:var(--coffee)}
+.chat-input-area{
+  padding:.85rem 1.25rem;border-top:1px solid var(--border);
+  display:flex;gap:8px;align-items:flex-end;background:var(--sand);
+}
+.chat-input{
+  flex:1;background:var(--white);border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm);padding:9px 13px;color:var(--ink);
+  font-family:var(--font-body);font-size:14px;resize:none;min-height:40px;max-height:110px;
+  outline:none;transition:border-color .2s;
+}
+.chat-input:focus{border-color:var(--cocoa)}
+.chat-input::placeholder{color:var(--muted)}
+.send-btn{
+  width:40px;height:40px;background:var(--ink);border:none;border-radius:var(--radius-sm);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;transition:all .2s;flex-shrink:0;
+}
+.send-btn:hover{background:var(--cocoa)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed}
+.msg-bubble p{margin-bottom:.4rem}.msg-bubble p:last-child{margin-bottom:0}
+.msg-bubble ul{padding-left:1.1rem;margin:.3rem 0}.msg-bubble li{margin-bottom:.2rem}
+.msg-bubble strong{color:var(--coffee);font-weight:600}
+.msg.user .msg-bubble strong{color:var(--linen)}
+.msg-bubble em{font-style:italic}
+.msg-bubble code{font-family:var(--font-mono);font-size:11px;background:rgba(13,10,8,.07);padding:1px 5px;border-radius:3px}
+.msg.user .msg-bubble code{background:rgba(255,255,255,.15)}
+.error-bubble{background:rgba(220,60,60,.07)!important;border-color:rgba(220,60,60,.2)!important;color:#b92020!important}
+
+/* ─── ORIGINS ─── */
+.origins-section{background:var(--ink);padding:7rem 4rem;overflow:hidden;position:relative}
+.origins-section::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 80%,rgba(74,103,65,.15),transparent 60%),
+             radial-gradient(ellipse 50% 50% at 80% 20%,rgba(107,66,38,.2),transparent 60%);
+  pointer-events:none;
+}
+.origins-inner{max-width:1280px;margin:0 auto;position:relative}
+.origins-inner .section-label{color:rgba(255,255,255,.4)}
+.origins-inner .section-label::before{background:rgba(255,255,255,.3)}
+.origins-inner .section-title{color:#fff}
+.origins-inner .section-title em{color:var(--beige-warm)}
+.origins-inner .section-desc{color:rgba(255,255,255,.5)}
+.origins-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1px;margin-top:3rem;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);overflow:hidden;
+}
+.origin-card{
+  background:#0D0A08;padding:2rem;
+  position:relative;overflow:hidden;transition:background .3s;
+}
+.origin-card:hover{background:rgba(255,255,255,.03)}
+.origin-flag{font-size:2.2rem;margin-bottom:.8rem;display:block}
+.origin-country{font-family:var(--font-display);font-size:1.25rem;color:#fff;margin-bottom:.2rem}
+.origin-region{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1.2rem}
+.origin-commodities{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:1rem}
+.commodity-badge{font-family:var(--font-mono);font-size:9px;letter-spacing:.07em;padding:3px 9px;border-radius:20px;border:1px solid}
+.badge-cocoa{color:#C4A882;border-color:rgba(196,168,130,.3);background:rgba(196,168,130,.07)}
+.badge-coffee{color:#B8895A;border-color:rgba(184,137,90,.3);background:rgba(184,137,90,.07)}
+.badge-cashew{color:#7AAD6B;border-color:rgba(122,173,107,.3);background:rgba(122,173,107,.07)}
+.badge-rubber{color:#5CA8A0;border-color:rgba(92,168,160,.3);background:rgba(92,168,160,.07)}
+.origin-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.origin-stat{background:rgba(255,255,255,.04);padding:8px 10px;border-radius:6px}
+.origin-stat-val{font-family:var(--font-display);font-size:1rem;color:var(--beige-warm);display:block}
+.origin-stat-key{font-family:var(--font-mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);display:block;margin-top:2px}
+
+/* ─── ANIMATED LOGISTICS BAND ─── */
+.logistics-band{
+  background:var(--sand);padding:3rem 0;overflow:hidden;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  position:relative;
+}
+.logistics-scroll{
+  display:flex;gap:3rem;align-items:center;
+  animation:logisticsScroll 30s linear infinite;
+  white-space:nowrap;padding:0 2rem;
+}
+.logistics-scroll:hover{animation-play-state:paused}
+.logistics-item{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
+  color:var(--coffee);text-transform:uppercase;
+  white-space:nowrap;
+}
+.logistics-item .dot{width:5px;height:5px;border-radius:50%;background:var(--mocha);flex-shrink:0}
+@keyframes logisticsScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ─── FAQ ─── */
+.faq-section{background:var(--white);padding:7rem 4rem}
+.faq-inner{max-width:800px;margin:0 auto}
+.faq-list{margin-top:2.5rem;border-top:1px solid var(--border)}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-question{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:1.4rem 0;background:none;border:none;cursor:pointer;text-align:left;gap:1rem;
+}
+.faq-q-text{font-family:var(--font-display);font-size:1.05rem;color:var(--ink);line-height:1.3}
+.faq-chevron{color:var(--mocha);font-size:14px;transition:transform .3s;flex-shrink:0}
+.faq-item.open .faq-chevron{transform:rotate(180deg)}
+.faq-answer{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-answer-inner{padding:0 0 1.5rem;color:var(--muted);font-size:14px;line-height:1.85}
+.faq-answer-inner strong{color:var(--ink);font-weight:500}
+.faq-answer-inner .hl{
+  display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:.07em;
+  padding:2px 8px;background:var(--sand);border:1px solid var(--linen);
+  border-radius:4px;color:var(--coffee);margin:2px;
+}
+
+/* ─── CTA STRIP ─── */
+.cta-strip{display:grid;grid-template-columns:1fr 1fr}
+.cta-panel{padding:5rem 4rem;position:relative;overflow:hidden}
+.cta-panel-call{background:var(--cocoa)}
+.cta-panel-advisory{background:var(--green-dark)}
+.cta-tag{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.4);margin-bottom:1.2rem;display:block;
+}
+.cta-title{
+  font-family:var(--font-display);font-size:2.2rem;color:#fff;line-height:1.15;
+  font-weight:700;margin-bottom:.75rem;
+}
+.cta-title em{font-style:italic;color:var(--beige-warm)}
+.cta-panel-advisory .cta-title em{color:var(--green-light)}
+.cta-desc{font-size:14px;color:rgba(255,255,255,.55);line-height:1.8;max-width:360px;margin-bottom:2.5rem}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  padding:14px 28px;border-radius:var(--radius);text-decoration:none;font-weight:500;
+  transition:all .22s;
+}
+.cta-btn-white{background:#fff;color:var(--cocoa)}
+.cta-btn-white:hover{background:var(--linen);transform:translateY(-2px)}
+.cta-btn-green{background:var(--green-light);color:#fff}
+.cta-btn-green:hover{background:#8FC47D;transform:translateY(-2px)}
+/* Decorative orbs behind CTA panels */
+.cta-orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:rgba(255,255,255,.04);
+}
+.cta-panel-call .cta-orb{width:300px;height:300px;right:-80px;bottom:-80px}
+.cta-panel-advisory .cta-orb{width:250px;height:250px;right:-60px;top:-60px}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--ink);padding:3rem 4rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.footer-logo{font-family:var(--font-display);font-size:18px;color:#fff;font-style:italic;font-weight:700}
+.footer-logo span{color:var(--beige-warm)}
+.footer-copy{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.3);text-transform:uppercase}
+.footer-links{display:flex;gap:1.5rem;list-style:none}
+.footer-links a{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:rgba(255,255,255,.8)}
+
+/* ─── REVEAL ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .75s ease,transform .75s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ─── MOBILE — comprehensive fix ─── */
+
+/* Base overflow fix — must apply globally */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+*, *::before, *::after {
+  max-width: 100%;
+}
+
+@media(max-width:900px){
+  /* NAV */
+  nav{padding:0 1rem;gap:.5rem}
+  .nav-links li:not(.lang-item){display:none}
+  .nav-cta{display:none}
+
+  /* HERO */
+  #hero{min-height:100svh}
+  .hero-content{padding:0 1.25rem 5rem;max-width:100%}
+  .hero-title{font-size:clamp(2.2rem,9vw,3.5rem)}
+  .hero-sub{font-size:15px;max-width:100%}
+  .hero-btns{flex-direction:column;align-items:flex-start;gap:.6rem}
+  .btn-hero-primary,.btn-hero-ghost{width:100%;justify-content:center;font-size:11px;padding:13px 20px}
+  .hero-scroll-band{padding:0 1rem;height:44px}
+  .hero-topics{display:none}
+  .hero-scroll-hint{font-size:9px}
+  /* Disable heavy SVG animations on mobile */
+  .hero-svg-scene{display:none}
+  .hero-blob{filter:blur(50px)}
+
+  /* STATS STRIP */
+  .stats-strip{display:grid;grid-template-columns:1fr 1fr}
+  .stat-item{border-right:none;border-bottom:1px solid rgba(255,255,255,.08);padding:1.5rem 1rem}
+  .stat-num{font-size:1.8rem}
+
+  /* LOGISTICS BAND */
+  .logistics-band{padding:1.5rem 0}
+
+  /* INTERLUDE */
+  .interlude{padding:3.5rem 1.25rem}
+  .interlude-inner{grid-template-columns:1fr;gap:2rem}
+  .interlude-scene{height:200px}
+  .big-quote{font-size:clamp(1.6rem,6vw,2.2rem)}
+
+  /* FRAMEWORK */
+  .section-wrap{padding:4rem 1.25rem}
+  .pillars-grid{grid-template-columns:1fr;border-radius:var(--radius-sm)}
+  .pillar-card{border-right:none;border-bottom:1px solid var(--border-strong)}
+  .pillar-card:last-child{border-bottom:none}
+
+  /* AGENTS */
+  .agents-section{padding:4rem 1.25rem}
+  .agents-inner > div[style*="grid-template-columns"]{grid-template-columns:1fr!important;gap:1.5rem}
+  .agents-intro-grid{grid-template-columns:1fr!important;gap:1.5rem!important}
+  .agent-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .agent-catalog{gap:1.5rem}
+  .tier-head{flex-direction:column;gap:.25rem}
+  /* CHAT */
+  .chat-container{height:auto;min-height:65vh;border-radius:var(--radius-sm)}
+  .chat-input-area{flex-wrap:nowrap}
+  .quick-prompts{display:none}/* hide on mobile to save space */
+
+  /* ORIGINS */
+  .origins-section{padding:4rem 1.25rem}
+  .origins-grid{grid-template-columns:1fr;border-radius:var(--radius-sm)}
+  .origin-stats{grid-template-columns:1fr 1fr}
+
+  /* FAQ */
+  .faq-section{padding:4rem 1.25rem}
+  .faq-inner{max-width:100%}
+  .faq-q-text{font-size:.95rem}
+
+  /* CTA STRIP */
+  .cta-strip{grid-template-columns:1fr}
+  .cta-panel{padding:3rem 1.25rem}
+  .cta-title{font-size:1.7rem}
+  .cta-desc{max-width:100%}
+  .cta-btn{width:100%;justify-content:center}
+
+  /* FOOTER */
+  footer{flex-direction:column;gap:1.25rem;text-align:center;padding:2.5rem 1.25rem}
+  .footer-links{justify-content:center;flex-wrap:wrap;gap:1rem}
+
+  /* Section titles */
+  .section-title{font-size:clamp(1.8rem,6vw,2.5rem)}
+}
+
+@media(max-width:480px){
+  .agent-grid{grid-template-columns:1fr}
+  .stats-strip{grid-template-columns:1fr 1fr}
+  .stat-item{padding:1.2rem .75rem}
+  .hero-title{font-size:clamp(2rem,10vw,3rem)}
+  .cta-title{font-size:1.5rem}
+  .nav-logo{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav style="display:none"></nav>
+
+
+<!-- HERO — full dark, alive with SVG scene -->
+<section id="hero">
+  <div class="hero-scene">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+
+    <!-- Animated coffee & logistics SVG scene -->
+    <svg class="hero-svg-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="tableGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#4A2E14" stop-opacity=".8"/>
+          <stop offset="100%" stop-color="#2C1A0E" stop-opacity=".3"/>
+        </radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+
+      <!-- Wooden table surface -->
+      <ellipse cx="760" cy="780" rx="700" ry="120" fill="url(#tableGrad)" opacity=".6"/>
+      <!-- Table grain lines -->
+      <line x1="200" y1="700" x2="1240" y2="680" stroke="#6B4226" stroke-width=".7" opacity=".3"/>
+      <line x1="180" y1="720" x2="1260" y2="700" stroke="#6B4226" stroke-width=".5" opacity=".2"/>
+      <line x1="220" y1="740" x2="1220" y2="718" stroke="#6B4226" stroke-width=".4" opacity=".15"/>
+
+      <!-- Coffee cup left -->
+      <g transform="translate(260,610)">
+        <!-- Cup body -->
+        <ellipse cx="0" cy="85" rx="38" ry="10" fill="#1A0D05" opacity=".6"/>
+        <rect x="-35" y="20" width="70" height="65" rx="8" fill="#2C1A0E"/>
+        <rect x="-32" y="22" width="64" height="60" rx="6" fill="#3B2010"/>
+        <!-- Coffee surface -->
+        <ellipse cx="0" cy="20" rx="32" ry="9" fill="#6B3A1A"/>
+        <ellipse cx="0" cy="19" rx="28" ry="7" fill="#7B4520"/>
+        <!-- Handle -->
+        <path d="M35 35 Q55 42 55 55 Q55 68 35 72" fill="none" stroke="#3B2010" stroke-width="6" stroke-linecap="round"/>
+        <!-- Steam lines - animated -->
+        <path d="M-8 8 Q-3 -8 -8 -22" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-linecap="round">
+          <animate attributeName="opacity" values=".18;.5;.18" dur="2.5s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M-8 8 Q-3 -8 -8 -22;M-8 6 Q0 -10 -5 -24;M-8 8 Q-3 -8 -8 -22" dur="2.5s" repeatCount="indefinite"/>
+        </path>
+        <path d="M4 5 Q9 -11 4 -25" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.5" stroke-linecap="round">
+          <animate attributeName="opacity" values=".13;.4;.13" dur="3s" begin=".5s" repeatCount="indefinite"/>
+        </path>
+        <path d="M16 8 Q21 -8 16 -22" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1.5" stroke-linecap="round">
+          <animate attributeName="opacity" values=".1;.35;.1" dur="2s" begin="1s" repeatCount="indefinite"/>
+        </path>
+        <!-- Saucer -->
+        <ellipse cx="0" cy="82" rx="42" ry="9" fill="#251306" opacity=".8"/>
+        <ellipse cx="0" cy="81" rx="38" ry="7" fill="#3A1C08" opacity=".7"/>
+      </g>
+
+      <!-- Cocoa beans scattered -->
+      <g opacity=".7" filter="url(#glow)">
+        <!-- Bean 1 -->
+        <g transform="translate(420, 710) rotate(-15)">
+          <ellipse cx="0" cy="0" rx="12" ry="7" fill="#4A2810"/>
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#3A1E08" stroke-width="1.2" opacity=".7"/>
+          <line x1="-6" y1="-3" x2="-6" y2="3" stroke="#3A1E08" stroke-width=".8" opacity=".5"/>
+          <line x1="0" y1="-4" x2="0" y2="4" stroke="#3A1E08" stroke-width=".8" opacity=".5"/>
+          <line x1="6" y1="-3" x2="6" y2="3" stroke="#3A1E08" stroke-width=".8" opacity=".5"/>
+        </g>
+        <!-- Bean 2 -->
+        <g transform="translate(470, 680) rotate(30)">
+          <ellipse cx="0" cy="0" rx="10" ry="6" fill="#5A3218"/>
+          <line x1="-7" y1="0" x2="7" y2="0" stroke="#3A1E08" stroke-width="1" opacity=".6"/>
+        </g>
+        <!-- Bean 3 -->
+        <g transform="translate(380, 700) rotate(-5)">
+          <ellipse cx="0" cy="0" rx="11" ry="6.5" fill="#452512"/>
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#301508" stroke-width="1" opacity=".65"/>
+        </g>
+        <!-- Bean 4 -->
+        <g transform="translate(1050, 730) rotate(20)">
+          <ellipse cx="0" cy="0" rx="12" ry="7" fill="#4A2810"/>
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#3A1E08" stroke-width="1.2" opacity=".7"/>
+        </g>
+        <!-- Bean 5 -->
+        <g transform="translate(1100, 700) rotate(-25)">
+          <ellipse cx="0" cy="0" rx="10" ry="6" fill="#5A3218"/>
+          <line x1="-7" y1="0" x2="7" y2="0" stroke="#3A1E08" stroke-width="1" opacity=".6"/>
+        </g>
+      </g>
+
+      <!-- Shipping container right side -->
+      <g transform="translate(950, 520)" opacity=".45">
+        <rect x="0" y="0" width="220" height="130" rx="4" fill="#1A2C14"/>
+        <rect x="5" y="5" width="210" height="120" rx="3" fill="#1E3518"/>
+        <!-- Container ridges -->
+        <line x1="30" y1="5" x2="30" y2="125" stroke="#162A10" stroke-width="2"/>
+        <line x1="60" y1="5" x2="60" y2="125" stroke="#162A10" stroke-width="2"/>
+        <line x1="90" y1="5" x2="90" y2="125" stroke="#162A10" stroke-width="2"/>
+        <line x1="120" y1="5" x2="120" y2="125" stroke="#162A10" stroke-width="2"/>
+        <line x1="150" y1="5" x2="150" y2="125" stroke="#162A10" stroke-width="2"/>
+        <line x1="180" y1="5" x2="180" y2="125" stroke="#162A10" stroke-width="2"/>
+        <!-- Door lines -->
+        <line x1="110" y1="5" x2="110" y2="125" stroke="#24401A" stroke-width="1.5"/>
+        <rect x="104" y="60" width="12" height="8" rx="2" fill="#2A4A1E"/>
+        <!-- Label -->
+        <text x="25" y="50" font-family="monospace" font-size="10" fill="rgba(255,255,255,.3)" letter-spacing="1">ABIDJAN</text>
+        <text x="25" y="65" font-family="monospace" font-size="8" fill="rgba(255,255,255,.2)" letter-spacing="1">→ HAMBURG</text>
+      </g>
+
+      <!-- Route dotted line -->
+      <path d="M 280 640 Q 500 400 780 380 Q 1000 360 1060 580" 
+            fill="none" stroke="rgba(196,168,130,.2)" stroke-width="1.5" stroke-dasharray="6,8">
+        <animate attributeName="stroke-dashoffset" from="0" to="-280" dur="8s" repeatCount="indefinite"/>
+      </path>
+
+      <!-- Ship icon on route -->
+      <g opacity=".4">
+        <animateTransform attributeName="transform" type="translate" 
+          values="540,440; 620,410; 700,395; 780,385" 
+          dur="8s" repeatCount="indefinite" calcMode="linear"/>
+        <path d="M-16,0 L16,0 L10,12 L-10,12 Z" fill="#C4A882"/>
+        <rect x="-4" y="-10" width="8" height="10" fill="#C4A882" opacity=".7"/>
+      </g>
+
+      <!-- Coffee bag on table -->
+      <g transform="translate(680, 600)" opacity=".6">
+        <rect x="-22" y="-5" width="44" height="90" rx="6" fill="#2C1806"/>
+        <rect x="-20" y="-4" width="40" height="88" rx="5" fill="#3B2210"/>
+        <!-- Bag clip at top -->
+        <rect x="-18" y="-8" width="36" height="6" rx="3" fill="#1A0D05"/>
+        <!-- Label -->
+        <rect x="-14" y="20" width="28" height="35" rx="3" fill="#C4A882" opacity=".8"/>
+        <text x="-10" y="35" font-family="serif" font-size="7" fill="#3B2210" font-weight="bold">CAAFRAL</text>
+        <text x="-9" y="46" font-family="monospace" font-size="5" fill="#6B4226">COFFEE</text>
+      </g>
+
+      <!-- Leaf sprigs (organic feel) -->
+      <g opacity=".3" transform="translate(150,620)">
+        <path d="M0,0 Q20,-30 40,-25 Q20,-15 0,0" fill="#3D5934"/>
+        <path d="M5,-5 Q30,-40 50,-30 Q28,-18 5,-5" fill="#4A6741"/>
+        <path d="M-5,5 Q10,-20 25,-18 Q12,-8 -5,5" fill="#3D5934"/>
+      </g>
+      <g opacity=".25" transform="translate(1200,640) scale(-1,1)">
+        <path d="M0,0 Q20,-30 40,-25 Q20,-15 0,0" fill="#3D5934"/>
+        <path d="M5,-5 Q30,-40 50,-30 Q28,-18 5,-5" fill="#4A6741"/>
+      </g>
+
+      <!-- People silhouettes (friends at table) -->
+      <!-- Person 1 -->
+      <g transform="translate(310,480)" opacity=".22">
+        <circle cx="0" cy="-45" r="22" fill="#C4A882"/>
+        <path d="M-30,0 Q-30,-40 0,-40 Q30,-40 30,0 L35,80 L-35,80 Z" fill="#C4A882" opacity=".7"/>
+      </g>
+      <!-- Person 2 -->
+      <g transform="translate(200,510)" opacity=".18">
+        <circle cx="0" cy="-45" r="18" fill="#9C8060"/>
+        <path d="M-25,0 Q-25,-35 0,-35 Q25,-35 25,0 L28,70 L-28,70 Z" fill="#9C8060" opacity=".6"/>
+      </g>
+      <!-- Laptop glow on table -->
+      <g transform="translate(520, 620)" opacity=".35">
+        <rect x="-50" y="-5" width="100" height="65" rx="4" fill="#1A2530"/>
+        <rect x="-45" y="0" width="90" height="55" rx="3" fill="#1E3040"/>
+        <rect x="-40" y="5" width="80" height="45" rx="2" fill="#0D1820"/>
+        <!-- Screen glow -->
+        <rect x="-40" y="5" width="80" height="45" rx="2" fill="url(#screenGlow)" opacity=".4"/>
+        <defs>
+          <radialGradient id="screenGlow" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#4090C0" stop-opacity=".6"/>
+            <stop offset="100%" stop-color="#4090C0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Keyboard base -->
+        <rect x="-52" y="63" width="104" height="8" rx="4" fill="#151E28" opacity=".8"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Text content -->
+  <div class="hero-content">
+    <p class="hero-eyebrow" data-i18n="hero_eyebrow">Hard Commodities Intelligence Platform</p>
+    <h1 class="hero-title">
+      <span data-i18n="hero_title_1">Maîtriser le</span> <em data-i18n="hero_title_em">cacao, le café</em><br>
+      <span data-i18n="hero_title_2">et les origines africaines</span>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">A competency framework, specialised AI agents, and ground-level intelligence to navigate hard commodity markets with precision.</p>
+    <div class="hero-btns"></div>
+  </div>
+
+  <div class="hero-scroll-band">
+    <div class="hero-topics">
+      <span class="hero-topic-label">Topics:</span>
+      <span class="hero-topic-pill">EUDR Compliance</span>
+      <span class="hero-topic-pill">Cocoa Hedging</span>
+      <span class="hero-topic-pill">Coffee Corridors</span>
+      <span class="hero-topic-pill">Trade Finance</span>
+      <span class="hero-topic-pill">+ more</span>
+    </div>
+    <span class="hero-scroll-hint">↓ Scroll</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item"><span class="stat-num">4</span><span class="stat-label" data-i18n="stat1">Competency Pillars</span></div>
+  <div class="stat-item"><span class="stat-num">13</span><span class="stat-label" data-i18n="stat2">Specialised AI Agents</span></div>
+  <div class="stat-item"><span class="stat-num">8+</span><span class="stat-label" data-i18n="stat3">African Origins</span></div>
+  <div class="stat-item"><span class="stat-num">2050</span><span class="stat-label" data-i18n="stat4">EUDR Horizon</span></div>
+</div>
+
+<!-- ANIMATED LOGISTICS BAND -->
+<div class="logistics-band" aria-hidden="true">
+  <div class="logistics-scroll">
+    <span class="logistics-item"><span class="dot"></span>Abidjan → Hamburg · 18 days</span>
+    <span class="logistics-item"><span class="dot"></span>FOB Tema → Rotterdam</span>
+    <span class="logistics-item"><span class="dot"></span>LIFFE Cocoa · CIF Europe</span>
+    <span class="logistics-item"><span class="dot"></span>Djibouti → Antwerp · Ethiopia AA</span>
+    <span class="logistics-item"><span class="dot"></span>Mombasa → Rotterdam · Kenya</span>
+    <span class="logistics-item"><span class="dot"></span>ICE NY C Market · Arabica</span>
+    <span class="logistics-item"><span class="dot"></span>EUDR 2023/1115 · GPS Polygons</span>
+    <span class="logistics-item"><span class="dot"></span>FOB Douala · Fine Flavour Cocoa</span>
+    <span class="logistics-item"><span class="dot"></span>Dar es Salaam → Hamburg</span>
+    <span class="logistics-item"><span class="dot"></span>Confirmed L/C · 4 Parties</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="logistics-item"><span class="dot"></span>Abidjan → Hamburg · 18 days</span>
+    <span class="logistics-item"><span class="dot"></span>FOB Tema → Rotterdam</span>
+    <span class="logistics-item"><span class="dot"></span>LIFFE Cocoa · CIF Europe</span>
+    <span class="logistics-item"><span class="dot"></span>Djibouti → Antwerp · Ethiopia AA</span>
+    <span class="logistics-item"><span class="dot"></span>Mombasa → Rotterdam · Kenya</span>
+    <span class="logistics-item"><span class="dot"></span>ICE NY C Market · Arabica</span>
+    <span class="logistics-item"><span class="dot"></span>EUDR 2023/1115 · GPS Polygons</span>
+    <span class="logistics-item"><span class="dot"></span>FOB Douala · Fine Flavour Cocoa</span>
+    <span class="logistics-item"><span class="dot"></span>Dar es Salaam → Hamburg</span>
+    <span class="logistics-item"><span class="dot"></span>Confirmed L/C · 4 Parties</span>
+  </div>
+</div>
+
+<!-- INTERLUDE — "Friends at coffee table" scene -->
+<div class="interlude">
+  <div class="interlude-inner">
+    <div class="interlude-text reveal">
+      <div class="section-label">Intelligence · On the ground</div>
+      <div class="big-quote">
+        Trade starts over<br><em>coffee, not</em><br>spreadsheets.
+      </div>
+      <p>CAAFRAL was built by traders who've sat at the table — in Abidjan, Nairobi, Hamburg. We put that ground-level intelligence into AI agents you can consult right now.</p>
+    </div>
+    <div class="interlude-scene reveal">
+      <!-- Animated coffee table SVG -->
+      <svg viewBox="0 0 480 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+        <defs>
+          <radialGradient id="bg2" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#E8D8C0"/>
+            <stop offset="100%" stop-color="#F2E8D9"/>
+          </radialGradient>
+          <radialGradient id="tableWood" cx="50%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#8B5E3C"/>
+            <stop offset="100%" stop-color="#5C3820"/>
+          </radialGradient>
+        </defs>
+        <rect width="480" height="380" fill="url(#bg2)" rx="20"/>
+
+        <!-- Table -->
+        <ellipse cx="240" cy="260" rx="210" ry="70" fill="url(#tableWood)"/>
+        <!-- Wood grain -->
+        <ellipse cx="240" cy="258" rx="195" ry="62" fill="none" stroke="#7A4E2E" stroke-width=".8" opacity=".4"/>
+        <ellipse cx="240" cy="256" rx="170" ry="54" fill="none" stroke="#7A4E2E" stroke-width=".6" opacity=".3"/>
+        <!-- Table edge highlight -->
+        <ellipse cx="240" cy="262" rx="210" ry="70" fill="none" stroke="#A07050" stroke-width="1.5" opacity=".3"/>
+
+        <!-- Coffee cup center -->
+        <g transform="translate(240,230)">
+          <ellipse cx="0" cy="32" rx="30" ry="8" fill="#3B2010" opacity=".5"/>
+          <rect x="-26" y="-15" width="52" height="47" rx="8" fill="#2C1A0E"/>
+          <rect x="-23" y="-13" width="46" height="43" rx="6" fill="#3B2010"/>
+          <ellipse cx="0" cy="-15" rx="22" ry="7" fill="#5C2E10"/>
+          <ellipse cx="0" cy="-16" rx="18" ry="5" fill="#7B3E18"/>
+          <!-- Latte art -->
+          <path d="M-10,-18 Q0,-24 10,-18" fill="none" stroke="rgba(255,220,160,.5)" stroke-width="1.5"/>
+          <path d="M-6,-16 Q0,-20 6,-16" fill="none" stroke="rgba(255,220,160,.35)" stroke-width="1"/>
+          <path d="M26,0 Q38,5 38,16 Q38,27 26,30" fill="none" stroke="#3B2010" stroke-width="5" stroke-linecap="round"/>
+          <!-- Steam -->
+          <path d="M-5,-25 Q0,-38 -5,-48" fill="none" stroke="rgba(200,160,100,.35)" stroke-width="1.5" stroke-linecap="round">
+            <animate attributeName="opacity" values=".35;.7;.35" dur="2.5s" repeatCount="indefinite"/>
+          </path>
+          <path d="M5,-22 Q10,-36 5,-46" fill="none" stroke="rgba(200,160,100,.25)" stroke-width="1.5" stroke-linecap="round">
+            <animate attributeName="opacity" values=".25;.55;.25" dur="3s" begin=".7s" repeatCount="indefinite"/>
+          </path>
+        </g>
+
+        <!-- Cocoa pods / beans scattered -->
+        <g transform="translate(140,265) rotate(-20)" opacity=".8">
+          <ellipse cx="0" cy="0" rx="18" ry="10" fill="#7B4520"/>
+          <ellipse cx="0" cy="0" rx="14" ry="7" fill="#8B5230"/>
+          <line x1="-10" y1="0" x2="10" y2="0" stroke="#5C3010" stroke-width="1.5"/>
+          <line x1="-6" y1="-4" x2="-6" y2="4" stroke="#5C3010" stroke-width="1"/>
+          <line x1="0" y1="-5" x2="0" y2="5" stroke="#5C3010" stroke-width="1"/>
+          <line x1="6" y1="-4" x2="6" y2="4" stroke="#5C3010" stroke-width="1"/>
+        </g>
+        <g transform="translate(340,270) rotate(15)" opacity=".7">
+          <ellipse cx="0" cy="0" rx="15" ry="9" fill="#6B3A18"/>
+          <ellipse cx="0" cy="0" rx="11" ry="6" fill="#7B4520"/>
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#4A2810" stroke-width="1.5"/>
+        </g>
+
+        <!-- Notebook -->
+        <g transform="translate(350,200) rotate(8)" opacity=".85">
+          <rect x="-30" y="-40" width="70" height="90" rx="4" fill="#2C4225"/>
+          <rect x="-28" y="-38" width="66" height="86" rx="3" fill="#3D5934"/>
+          <line x1="-20" y1="-25" x2="32" y2="-25" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <line x1="-20" y1="-15" x2="32" y2="-15" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+          <line x1="-20" y1="-5" x2="32" y2="-5" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+          <line x1="-20" y1="5" x2="25" y2="5" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+          <!-- Pen -->
+          <rect x="42" y="-45" width="5" height="55" rx="2.5" fill="#C4A882" transform="rotate(5 42 -45)"/>
+          <polygon points="44,-47 47,-47 45,-55" fill="#B09060"/>
+        </g>
+
+        <!-- Phone on table -->
+        <g transform="translate(155,240) rotate(-5)" opacity=".75">
+          <rect x="-18" y="-35" width="36" height="62" rx="6" fill="#1A1A1A"/>
+          <rect x="-15" y="-32" width="30" height="56" rx="5" fill="#222"/>
+          <rect x="-14" y="-31" width="28" height="54" rx="4" fill="#1A3040" opacity=".9"/>
+          <!-- Screen glow -->
+          <rect x="-14" y="-31" width="28" height="54" rx="4" fill="url(#phoneGlow)" opacity=".6"/>
+          <defs>
+            <radialGradient id="phoneGlow" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#4090C0" stop-opacity=".4"/>
+              <stop offset="100%" stop-color="#4090C0" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        </g>
+
+        <!-- Person silhouettes -->
+        <g transform="translate(80,200)" opacity=".35">
+          <circle cx="0" cy="-35" r="20" fill="#9C7A5A"/>
+          <path d="M-28,0 Q-25,-30 0,-30 Q25,-30 28,0 L30,65 L-30,65 Z" fill="#9C7A5A" opacity=".6"/>
+        </g>
+        <g transform="translate(400,195)" opacity=".3">
+          <circle cx="0" cy="-35" r="18" fill="#8B6A4A"/>
+          <path d="M-25,0 Q-22,-28 0,-28 Q22,-28 25,0 L27,60 L-27,60 Z" fill="#8B6A4A" opacity=".5"/>
+        </g>
+
+        <!-- Decorative plant -->
+        <g transform="translate(430,130)" opacity=".5">
+          <rect x="-12" y="20" width="24" height="30" rx="4" fill="#5C3820" opacity=".6"/>
+          <ellipse cx="-5" cy="15" rx="18" ry="12" fill="#4A6741" transform="rotate(-20 -5 15)"/>
+          <ellipse cx="8" cy="10" rx="16" ry="10" fill="#3D5934" transform="rotate(15 8 10)"/>
+          <ellipse cx="0" cy="0" rx="14" ry="8" fill="#5C7E52" transform="rotate(-5 0 0)"/>
+        </g>
+
+        <!-- CAAFRAL label -->
+        <text x="195" y="310" font-family="Georgia, serif" font-size="11" fill="rgba(92,56,32,.4)" letter-spacing="3" font-style="italic">CAAFRAL</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- FRAMEWORK SECTION -->
+<div class="section-wrap" id="framework">
+  <div class="section-label reveal">01 — <span data-i18n="fw_label">Competency Framework</span></div>
+  <h2 class="section-title reveal"><span data-i18n="fw_title">The four</span> <em data-i18n="fw_title_em">pillars</em> <span data-i18n="fw_title2">of mastery</span></h2>
+  <p class="section-desc reveal" data-i18n="fw_desc">From trade finance to AI infrastructure — each pillar is a competitive edge in hard commodity markets.</p>
+  <div class="pillars-grid reveal">
+    <div class="pillar-card" style="--accent-color:#3B1F0E;">
+      <div class="pillar-num">01</div><span class="pillar-icon">⚓</span>
+      <div class="pillar-name" data-i18n="p1_name">Le Cœur</div>
+      <div class="pillar-sub" data-i18n="p1_sub">Trade Strategy</div>
+      <ul class="pillar-skills">
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p1_s1">Lettres de Crédit & Trade Finance</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="80"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p1_s2">Incoterms & Supply Chain</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="72"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p1_s3">Hedging & Risk Commodity</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="55"></div></div></li>
+      </ul>
+    </div>
+    <div class="pillar-card" style="--accent-color:#2C4225;">
+      <div class="pillar-num">02</div><span class="pillar-icon">🛡</span>
+      <div class="pillar-name" data-i18n="p2_name">La Protection</div>
+      <div class="pillar-sub" data-i18n="p2_sub">Regulatory & Compliance</div>
+      <ul class="pillar-skills">
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p2_s1">EUDR / ESG Proficiency</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="85" style="background:#2C4225"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p2_s2">Chain-of-Custody Auditing</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="70" style="background:#2C4225"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p2_s3">Trade Compliance & Sanctions</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="62" style="background:#2C4225"></div></div></li>
+      </ul>
+    </div>
+    <div class="pillar-card" style="--accent-color:#6B4226;">
+      <div class="pillar-num">03</div><span class="pillar-icon">⚡</span>
+      <div class="pillar-name" data-i18n="p3_name">Le Levier</div>
+      <div class="pillar-sub" data-i18n="p3_sub">AI & Operational Infra</div>
+      <ul class="pillar-skills">
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p3_s1">Prompt Engineering for Agents</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="88" style="background:#6B4226"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p3_s2">CRM Hygiene & Data Management</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="65" style="background:#6B4226"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p3_s3">Automated Workflow Mapping</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="75" style="background:#6B4226"></div></div></li>
+      </ul>
+    </div>
+    <div class="pillar-card" style="--accent-color:#4A6741;">
+      <div class="pillar-num">04</div><span class="pillar-icon">♟</span>
+      <div class="pillar-name" data-i18n="p4_name">La Domination</div>
+      <div class="pillar-sub" data-i18n="p4_sub">High-Stakes Soft Skills</div>
+      <ul class="pillar-skills">
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p4_s1">Cross-Cultural Stakeholder Mgmt</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="82" style="background:#4A6741"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p4_s2">Async Project Management</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="70" style="background:#4A6741"></div></div></li>
+        <li class="pillar-skill"><span class="skill-name" data-i18n="p4_s3">Direct Negotiation</span><div class="skill-bar-wrap"><div class="skill-bar" data-width="78" style="background:#4A6741"></div></div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- AGENTS SECTION -->
+<div class="agents-section" id="agents">
+  <div class="agents-inner">
+    <div class="agents-intro-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:end;margin-bottom:3rem">
+      <div>
+        <div class="section-label reveal">02 — <span data-i18n="ag_label">AI Intelligence</span></div>
+        <h2 class="section-title reveal"><span data-i18n="ag_title">Thirteen</span> <em data-i18n="ag_title_em">specialised agents</em></h2>
+      </div>
+      <p class="section-desc reveal" data-i18n="ag_desc">Each agent resolves a precise operational problem. Click any agent to open a live conversation.</p>
+    </div>
+    <div class="agent-catalog reveal" id="agent-catalog"></div>
+    <div class="chat-wrap">
+      <div class="chat-container active" id="chat">
+        <div class="chat-header">
+          <div class="agent-avatar" id="chat-avatar">🍫</div>
+          <div>
+            <div class="chat-agent-name" id="chat-name">Cocoa Agent</div>
+            <div class="chat-agent-status"><span class="status-dot"></span><span id="chat-status"></span></div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="quick-prompts" id="chat-quick"></div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chat-input" placeholder="Ask the agent..." rows="1" onkeydown="handleKey(event)"></textarea>
+          <button class="send-btn" id="chat-send" onclick="sendMsg()">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORIGINS SECTION -->
+<div class="origins-section" id="origins">
+  <div class="origins-inner">
+    <div class="section-label reveal">03 — <span data-i18n="or_label">Origin Geography</span></div>
+    <h2 class="section-title reveal" style="max-width:700px"><span data-i18n="or_title">Africa:</span> <em data-i18n="or_title_em">map of</em> <span data-i18n="or_title2">strategic origins</span></h2>
+    <p class="section-desc reveal" data-i18n="or_desc">Key supply corridors — from farm to port, port to European consumer.</p>
+    <div class="origins-grid reveal" id="origins-grid"></div>
+  </div>
+</div>
+
+<!-- FAQ SECTION -->
+<div class="faq-section" id="faq">
+  <div class="faq-inner">
+    <div class="section-label reveal">04 — <span data-i18n="fq_label">FAQ</span></div>
+    <h2 class="section-title reveal"><span data-i18n="fq_title">Answers to</span> <em data-i18n="fq_title_em">essential questions</em></h2>
+    <p class="section-desc reveal" data-i18n="fq_desc">The fundamentals of agricultural commodity trading — regulations, finance, logistics.</p>
+    <div class="faq-list reveal" id="faqList"></div>
+  </div>
+</div>
+
+<!-- CTA STRIP -->
+<div class="cta-strip">
+  <div class="cta-panel cta-panel-call">
+    <div class="cta-orb"></div>
+    <span class="cta-tag">Free · 30 min</span>
+    <h3 class="cta-title">Book a strategy <em>call</em></h3>
+    <p class="cta-desc">Map your trade flow, identify compliance gaps, see how CAAFRAL agents fit your operations. No commitment.</p>
+    <a href="https://cal.com/clenat-desirelle-vwhbbl/30min" target="_blank" rel="noopener" class="cta-btn cta-btn-white">📅 Schedule Now →</a>
+  </div>
+  <div class="cta-panel cta-panel-advisory">
+    <div class="cta-orb"></div>
+    <span class="cta-tag">Full Advisory · Upfront</span>
+    <h3 class="cta-title">Want full <em>advisory?</em></h3>
+    <p class="cta-desc">Dedicated access to CAAFRAL's senior expertise — EUDR compliance, trade structuring, hedging strategy, origin intelligence.</p>
+    <a href="https://buy.stripe.com/9B69ATg4H67Ebql4B20co02" target="_blank" rel="noopener" class="cta-btn cta-btn-green">💳 Pay & Access Now →</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Le Cœur des <span>Matières</span></div>
+  <div style="text-align:center">
+    <div class="footer-copy" data-i18n="footer_copy">© 2025 — Hard Commodities Intelligence</div>
+    <div style="margin-top:.4rem;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.25);">
+      <a href="mailto:business@caafral.com" style="color:var(--beige-warm);text-decoration:none;">business@caafral.com</a>
+    </div>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#framework" data-i18n="nav_framework">Framework</a></li>
+    <li><a href="#agents" data-i18n="nav_agents">Agents</a></li>
+    <li><a href="#origins" data-i18n="nav_origins">Origins</a></li>
+  </ul>
+</footer>
+
+
+<script>
+// AGENT_COLOR_PALETTE
+const AGENT_COLORS = {
+  cocoa:    { bg:'#C4A06A', text:'#1A0D05' },
+  coffee:   { bg:'#8B5E3C', text:'#FAF7F2' },
+  faq:      { bg:'#3B2118', text:'#FAF7F2' },
+  eudr:     { bg:'#2C4A2E', text:'#E8F0E8' },
+  contract: { bg:'#1A2B4A', text:'#E0E8F4' },
+  liveprice:{ bg:'#7A3010', text:'#FFF0E8' },
+  route:    { bg:'#3D4A1A', text:'#F0F4E0' },
+  quality:  { bg:'#4A1E2E', text:'#F4E0E8' },
+  buyer:    { bg:'#1C3A4A', text:'#E0EEF4' },
+  seller:   { bg:'#5C3810', text:'#FFF0E0' },
+  credit:   { bg:'#1A3A1A', text:'#E4F0E4' },
+  cashew:   { bg:'#8B6914', text:'#FFF8E0' },
+  rubber:   { bg:'#2D5A3D', text:'#E4F4EC' },
+};
+// ══════════════════════════════════════════════
+// I18N DICTIONARY
+// ══════════════════════════════════════════════
+const I18N = {
+  fr: {
+    nav_framework:"Framework", nav_agents:"Agents IA", nav_origins:"Origines",
+    hero_eyebrow:"Plateforme Intelligence Hard Commodities",
+    hero_title_1:"Maîtriser le", hero_title_em:"cacao, le café",
+    hero_title_2:"et les origines africaines",
+    hero_sub:"Un framework de compétences, des agents IA spécialisés, et une intelligence terrain pour naviguer les marchés de matières premières dures avec précision.",
+    hero_cta1:"Consulter les Agents →", hero_cta2:"Voir le Framework",
+    hero_dashboard:"Découvrir notre dashboard, en temps réel →", hero_boutique:"Voir notre café vert & demander un échantillon →",
+    stat1:"Piliers de compétence", stat2:"Agents IA spécialisés", stat3:"Origines africaines", stat4:"Horizon EUDR",
+    fw_label:"Cadre de compétences", fw_title:"Les quatre", fw_title_em:"piliers", fw_title2:"de la maîtrise",
+    fw_desc:"Du trade finance à l'infrastructure IA — chaque pilier est un levier de compétitivité sur les marchés de matières premières.",
+    p1_name:"Le Cœur", p1_sub:"Trade Strategy",
+    p1_s1:"Lettres de Crédit & Trade Finance", p1_s2:"Incoterms & Supply Chain", p1_s3:"Hedging & Risk Commodity",
+    p2_name:"La Protection", p2_sub:"Regulatory & Compliance",
+    p2_s1:"EUDR / ESG Proficiency", p2_s2:"Chain-of-Custody Auditing", p2_s3:"Trade Compliance & Sanctions",
+    p3_name:"Le Levier", p3_sub:"AI & Operational Infra",
+    p3_s1:"Prompt Engineering for Agents", p3_s2:"CRM Hygiene & Data Management", p3_s3:"Automated Workflow Mapping",
+    p4_name:"La Domination", p4_sub:"High-Stakes Soft Skills",
+    p4_s1:"Cross-Cultural Stakeholder Mgmt", p4_s2:"Async Project Management", p4_s3:"Négociation Directe",
+    ag_label:"Intelligence Artificielle", ag_title:"Treize agents", ag_title_em:"spécialisés",
+    ag_desc:"Treize agents, regroupés par niveau de valeur. Chacun résout un problème opérationnel précis — conformité EUDR, douane, contrats, prix, logistique, qualité, documents, crédit. Cliquez un agent pour le consulter.",
+    tab_cocoa:"Agent Cacao", tab_coffee:"Agent Café", tab_faq:"Agent FAQ",
+    cocoa_name:"Agent Cacao", cocoa_status:"Spécialiste marchés cacao & EUDR",
+    coffee_name:"Agent Café", coffee_status:"Spécialiste marchés café arabica & robusta",
+    faq_name:"Agent FAQ Réglementaire", faq_status:"EUDR · Trade Finance · Compliance · Incoterms",
+    qp_cocoa1:"Côte d'Ivoire vs Ghana", qp_cocoa2:"Système différentiel", qp_cocoa3:"Obligations EUDR", qp_cocoa4:"Hedging LIFFE",
+    qp_coffee1:"Arabica vs Robusta", qp_coffee2:"Corridors Éthiopie-EU", qp_coffee3:"Certifications & prix", qp_coffee4:"Risque Ouganda Robusta",
+    qp_faq1:"EUDR en bref", qp_faq2:"CIF vs FOB Abidjan", qp_faq3:"L/C irrévocable confirmée", qp_faq4:"Sanctions 2025",
+    ph_cocoa:"Question sur le marché cacao...", ph_coffee:"Question sur le marché café...", ph_faq:"Question réglementaire ou compliance...",
+    or_label:"Géographie des origines", or_title:"Afrique :", or_title_em:"carte des", or_title2:"origines stratégiques",
+    or_desc:"Les corridors d'approvisionnement clés pour le cacao et le café — du champ au port, port au consommateur européen.",
+    fq_label:"Questions fréquentes", fq_title:"Réponses aux questions", fq_title_em:"essentielles",
+    fq_desc:"Les fondamentaux du trade de matières premières agricoles — réglementation, finance, logistique.",
+    footer_copy:"© 2025 — Hard Commodities Intelligence",
+    or_stat_world_share:"Part mondiale", or_stat_prod:"Production annuelle", or_stat_incoterm:"Incoterm dominant",
+    or_stat_customs:"Régime douanier", or_stat_premium:"Premium qualité/t", or_stat_org:"Organisme export",
+    or_stat_rank:"Exportateur africain", or_stat_auth:"Autorité régulation", or_stat_disc:"Discount qualité/t",
+    or_stat_risk:"Profil risque logistique"
+  },
+  en: {
+    nav_framework:"Framework", nav_agents:"AI Agents", nav_origins:"Origins",
+    hero_eyebrow:"Hard Commodities Intelligence Platform",
+    hero_title_1:"Mastering", hero_title_em:"cocoa & coffee",
+    hero_title_2:"from African origins",
+    hero_sub:"A competency framework, specialised AI agents, and ground-level intelligence to navigate hard commodity markets with precision.",
+    hero_cta1:"Consult the Agents →", hero_cta2:"View Framework",
+    hero_dashboard:"Discover our dashboard, in real time →", hero_boutique:"See our green coffee & request a sample →",
+    stat1:"Competency pillars", stat2:"Specialised AI agents", stat3:"African origins", stat4:"EUDR horizon",
+    fw_label:"Competency framework", fw_title:"The four", fw_title_em:"pillars", fw_title2:"of mastery",
+    fw_desc:"From trade finance to AI infrastructure — each pillar is a competitive edge in hard commodity markets.",
+    p1_name:"The Core", p1_sub:"Trade Strategy",
+    p1_s1:"Letters of Credit & Trade Finance", p1_s2:"Incoterms & Supply Chain", p1_s3:"Hedging & Commodity Risk",
+    p2_name:"The Shield", p2_sub:"Regulatory & Compliance",
+    p2_s1:"EUDR / ESG Proficiency", p2_s2:"Chain-of-Custody Auditing", p2_s3:"Trade Compliance & Sanctions",
+    p3_name:"The Lever", p3_sub:"AI & Operational Infra",
+    p3_s1:"Prompt Engineering for Agents", p3_s2:"CRM Hygiene & Data Management", p3_s3:"Automated Workflow Mapping",
+    p4_name:"The Edge", p4_sub:"High-Stakes Soft Skills",
+    p4_s1:"Cross-Cultural Stakeholder Mgmt", p4_s2:"Async Project Management", p4_s3:"Direct Negotiation",
+    ag_label:"Artificial Intelligence", ag_title:"Thirteen specialised", ag_title_em:"agents",
+    ag_desc:"Thirteen agents, grouped by value tier. Each solves a precise operational problem — EUDR compliance, customs, contracts, pricing, logistics, quality, documents, credit. Click an agent to consult it.",
+    tab_cocoa:"Cocoa Agent", tab_coffee:"Coffee Agent", tab_faq:"FAQ Agent",
+    cocoa_name:"Cocoa Agent", cocoa_status:"Specialist in cocoa markets & EUDR",
+    coffee_name:"Coffee Agent", coffee_status:"Specialist in arabica & robusta markets",
+    faq_name:"Regulatory FAQ Agent", faq_status:"EUDR · Trade Finance · Compliance · Incoterms",
+    qp_cocoa1:"Côte d'Ivoire vs Ghana", qp_cocoa2:"Differential system", qp_cocoa3:"EUDR obligations", qp_cocoa4:"LIFFE hedging",
+    qp_coffee1:"Arabica vs Robusta", qp_coffee2:"Ethiopia-EU corridors", qp_coffee3:"Certifications & pricing", qp_coffee4:"Uganda Robusta risk",
+    qp_faq1:"EUDR overview", qp_faq2:"CIF vs FOB Abidjan", qp_faq3:"Confirmed irrevocable L/C", qp_faq4:"2025 Sanctions",
+    ph_cocoa:"Question about the cocoa market...", ph_coffee:"Question about the coffee market...", ph_faq:"Regulatory or compliance question...",
+    or_label:"Origin geography", or_title:"Africa:", or_title_em:"map of", or_title2:"strategic origins",
+    or_desc:"Key supply corridors for cocoa and coffee — from farm to port, port to European consumer.",
+    fq_label:"Frequently asked questions", fq_title:"Answers to", fq_title_em:"essential questions",
+    fq_desc:"The fundamentals of agricultural commodity trading — regulations, finance, logistics.",
+    footer_copy:"© 2025 — Hard Commodities Intelligence",
+    or_stat_world_share:"World share", or_stat_prod:"Annual production", or_stat_incoterm:"Dominant Incoterm",
+    or_stat_customs:"Customs regime", or_stat_premium:"Quality premium/t", or_stat_org:"Export body",
+    or_stat_rank:"African exporter rank", or_stat_auth:"Regulatory authority", or_stat_disc:"Quality discount/t",
+    or_stat_risk:"Logistics risk profile"
+  }
+,
+  es: {
+    nav_framework:"Framework", nav_agents:"Agentes IA", nav_origins:"Orígenes",
+    hero_eyebrow:"Plataforma de Inteligencia Hard Commodities",
+    hero_title_1:"Dominando", hero_title_em:"cacao y café",
+    hero_title_2:"desde los orígenes africanos",
+    hero_sub:"Un framework de competencias, agentes IA especializados e inteligencia de campo para navegar los mercados de materias primas con precisión.",
+    hero_cta1:"Consultar los Agentes →", hero_cta2:"Ver Framework",
+    hero_dashboard:"Descubre nuestro dashboard, en tiempo real →", hero_boutique:"Ver nuestro café verde y pedir una muestra →",
+    stat1:"Pilares de competencia", stat2:"Agentes IA especializados", stat3:"Orígenes africanos", stat4:"Horizonte EUDR",
+    fw_label:"Marco de competencias", fw_title:"Los cuatro", fw_title_em:"pilares", fw_title2:"del dominio",
+    fw_desc:"Del trade finance a la infraestructura IA — cada pilar es una ventaja competitiva en mercados de materias primas.",
+    p1_name:"El Núcleo", p1_sub:"Trade Strategy",
+    p1_s1:"Cartas de Crédito & Trade Finance", p1_s2:"Incoterms & Supply Chain", p1_s3:"Hedging & Riesgo Commodity",
+    p2_name:"El Escudo", p2_sub:"Regulatory & Compliance",
+    p2_s1:"EUDR / ESG Proficiency", p2_s2:"Auditoría Chain-of-Custody", p2_s3:"Trade Compliance & Sanciones",
+    p3_name:"La Palanca", p3_sub:"AI & Operational Infra",
+    p3_s1:"Prompt Engineering para Agentes", p3_s2:"Higiene CRM & Gestión de Datos", p3_s3:"Automatización de Flujos",
+    p4_name:"El Dominio", p4_sub:"High-Stakes Soft Skills",
+    p4_s1:"Gestión Intercultural de Stakeholders", p4_s2:"Gestión de Proyectos Asíncrona", p4_s3:"Negociación Directa",
+    ag_label:"Inteligencia Artificial", ag_title:"Trece agentes", ag_title_em:"especializados",
+    ag_desc:"Trece agentes, agrupados por nivel de valor. Cada uno resuelve un problema operacional preciso — cumplimiento EUDR, aduanas, contratos, precios, logística, calidad, documentos, crédito. Haz clic en un agente para consultarlo.",
+    tab_cocoa:"Agente Cacao", tab_coffee:"Agente Café", tab_faq:"Agente FAQ",
+    cocoa_name:"Agente Cacao", cocoa_status:"Especialista mercados cacao y EUDR",
+    coffee_name:"Agente Café", coffee_status:"Especialista mercados café arábica y robusta",
+    faq_name:"Agente FAQ Regulatorio", faq_status:"EUDR · Trade Finance · Compliance · Incoterms",
+    qp_cocoa1:"CIV vs Ghana calidad", qp_cocoa2:"Sistema diferencial", qp_cocoa3:"Obligaciones EUDR", qp_cocoa4:"Cobertura LIFFE",
+    qp_coffee1:"Arábica vs Robusta", qp_coffee2:"Corredores Etiopía-EU", qp_coffee3:"Certificaciones y precio", qp_coffee4:"Riesgo Uganda Robusta",
+    qp_faq1:"Resumen EUDR", qp_faq2:"CIF vs FOB Abiyán", qp_faq3:"Carta de crédito irrevocable", qp_faq4:"Sanciones 2025",
+    ph_cocoa:"Pregunta sobre el mercado del cacao...", ph_coffee:"Pregunta sobre el mercado del café...", ph_faq:"Pregunta regulatoria o de cumplimiento...",
+    or_label:"Geografía de orígenes", or_title:"África:", or_title_em:"mapa de", or_title2:"orígenes estratégicos",
+    or_desc:"Corredores clave de suministro de cacao y café — de la granja al puerto, del puerto al consumidor europeo.",
+    fq_label:"Preguntas frecuentes", fq_title:"Respuestas a las preguntas", fq_title_em:"esenciales",
+    fq_desc:"Los fundamentos del comercio de materias primas agrícolas — regulaciones, finanzas, logística.",
+    footer_copy:"© 2025 — Hard Commodities Intelligence",
+    or_stat_world_share:"Cuota mundial", or_stat_prod:"Producción anual", or_stat_incoterm:"Incoterm dominante",
+    or_stat_customs:"Régimen aduanero", or_stat_premium:"Prima calidad/t", or_stat_org:"Organismo exportador",
+    or_stat_rank:"Exportador africano", or_stat_auth:"Autoridad reguladora", or_stat_disc:"Descuento calidad/t",
+    or_stat_risk:"Perfil riesgo logístico"
+  }
+};
+
+// ══════════════════════════════════════════════
+// QUICK PROMPTS — bilingual
+// ══════════════════════════════════════════════
+const QP = {
+  cocoa: {
+    fr: [
+      "Quelles sont les principales différences entre le cacao ivoirien et ghanéen en termes de qualité et de premium?",
+      "Comment fonctionne le système de prix différentiel (premium/discount) sur le marché cacao?",
+      "Quelles sont les obligations EUDR pour un importateur de cacao en Europe en 2025?",
+      "Explique-moi le mécanisme de couverture sur le LIFFE pour le cacao."
+    ],
+    en: [
+      "What are the key differences between Ivorian and Ghanaian cocoa in terms of quality and price premium?",
+      "How does the differential pricing system (premium/discount) work in the cocoa market?",
+      "What are the EUDR obligations for a cocoa importer in Europe in 2025?",
+      "Explain the LIFFE hedging mechanism for cocoa."
+    ],
+    es: [
+      "¿Cuáles son las diferencias clave entre el cacao marfileño y ghanés en calidad y prima de precio?",
+      "¿Cómo funciona el sistema de precios diferenciales (prima/descuento) en el mercado del cacao?",
+      "¿Cuáles son las obligaciones EUDR para un importador de cacao en Europa en 2025?",
+      "Explica el mecanismo de cobertura LIFFE para el cacao."
+    ]
+  },
+  coffee: {
+    fr: [
+      "Quelle est la différence fondamentale entre arabica et robusta en termes de marchés et de débouchés commerciaux?",
+      "Quels sont les principaux corridors logistiques pour le café éthiopien vers l'Europe?",
+      "Comment fonctionnent les certifications café (Rainforest Alliance, Fair Trade) et leur impact sur le prix?",
+      "Analyse le profil de risque d'un achat de café robusta en provenance d'Ouganda."
+    ],
+    en: [
+      "What is the fundamental difference between arabica and robusta in terms of markets and commercial outlets?",
+      "What are the main logistics corridors for Ethiopian coffee to Europe?",
+      "How do coffee certifications (Rainforest Alliance, Fair Trade) work and how do they impact price?",
+      "Analyse the risk profile of buying robusta coffee from Uganda."
+    ],
+    es: [
+      "¿Cuál es la diferencia fundamental entre arábica y robusta en mercados y salidas comerciales?",
+      "¿Cuáles son los principales corredores logísticos para el café etíope hacia Europa?",
+      "¿Cómo funcionan las certificaciones de café (Rainforest Alliance, Fair Trade) y su impacto en el precio?",
+      "Analiza el perfil de riesgo de comprar café robusta de Uganda."
+    ]
+  },
+  faq: {
+    fr: [
+      "Qu'est-ce que le règlement EUDR et qui est concerné en 2025?",
+      "Quelle est la différence entre un Incoterm CIF et FOB pour une exportation de cacao depuis Abidjan?",
+      "Comment fonctionne une Lettre de Crédit irrévocable confirmée et pourquoi l'utiliser avec des contreparties africaines?",
+      "Quels sont les risques de sanctions sur les origines café/cacao à surveiller en 2025?"
+    ],
+    en: [
+      "What is the EUDR regulation and who does it apply to in 2025?",
+      "What is the difference between CIF and FOB Incoterms for a cocoa export from Abidjan?",
+      "How does a confirmed irrevocable Letter of Credit work and why use it with African counterparties?",
+      "What sanction risks on coffee/cocoa origins should be monitored in 2025?"
+    ],
+    es: [
+      "¿Qué es el reglamento EUDR y a quién se aplica en 2025?",
+      "¿Cuál es la diferencia entre los Incoterms CIF y FOB para una exportación de cacao desde Abiyán?",
+      "¿Cómo funciona una Carta de Crédito irrevocable confirmada y por qué usarla con contrapartes africanas?",
+      "¿Cuáles son los riesgos de sanciones sobre orígenes de café/cacao a vigilar en 2025?"
+    ]
+  }
+};
+
+// ══════════════════════════════════════════════
+// SYSTEM PROMPTS — bilingual
+// ══════════════════════════════════════════════
+const SYSTEM_PROMPTS = {
+  cocoa: {
+    fr: `Tu es un expert senior du négoce de cacao chez CAAFRAL — une plateforme de commerce de matières premières dures africaines (cacao, café, cajou, caoutchouc) reliant l'Afrique à l'Europe et à l'Amérique Latine. Tu as 15 ans d'expérience sur les marchés physiques et dérivés. Origines couvertes : Côte d'Ivoire (44% production mondiale, port d'Abidjan, CIF Europe dominant), Ghana (17%, COCOBOD, FOB Tema, premium +$240/t), Cameroun (280kt, ONCC, cacao fin arôme, FOB Douala), Nigéria (330kt, Cross River, discount qualité -$40/t). Marchés : LIFFE London (£/t, contrats 10t), ICE New York ($/t). Tu maîtrises : structure prix (base LIFFE + différentiel origine), EUDR 2023/1115 (géopolygones GPS obligatoires, date limite forêt déc 2020), logistique maritime (fret Abidjan-Hamburg ~18j, Rotterdam, Tilbury), financement (L/C documentaires confirmées, avances sur warrants), hedging (futures, options calls/puts, collars). Quand quelqu'un veut acheter du cacao, guide-le sur : origines disponibles, qualités, prix indicatifs, incoterms, documents requis, process EUDR, instruments de paiement recommandés. Sois direct, dense, avec chiffres concrets. Markdown léger.`,
+    en: `You are a senior cocoa trading expert at CAAFRAL — a hard commodities trading platform connecting African origins (cocoa, coffee, cashew, rubber) to Europe and Latin America. 15 years of experience on physical and derivatives markets. Origins: Côte d'Ivoire (44% world production, Abidjan port, CIF Europe dominant), Ghana (17%, COCOBOD, FOB Tema, premium +$240/t), Cameroon (280kt, ONCC, fine flavour cocoa, FOB Douala), Nigeria (330kt, Cross River, quality discount -$40/t). Markets: LIFFE London (£/t, 10t contracts), ICE New York ($/t). Deep expertise in: price structure (LIFFE base + origin differential), EUDR 2023/1115 (GPS polygons mandatory, forest cut-off Dec 2020), maritime logistics (Abidjan-Hamburg ~18 days, Rotterdam, Tilbury), financing (confirmed documentary L/Cs, warehouse receipt advances), hedging (futures, calls/puts, collars). When someone wants to BUY cocoa: guide them on available origins, grades, indicative prices, incoterms, required documents, EUDR process, recommended payment instruments. Be direct, dense, concrete figures. Light markdown.`,
+    es: `Eres un experto senior en comercio de cacao en CAAFRAL — plataforma de materias primas duras que conecta orígenes africanos (cacao, café, anacardo, caucho) con Europa y América Latina. 15 años de experiencia en mercados físicos y derivados. Orígenes: Costa de Marfil (44% producción mundial, puerto de Abiyán, CIF Europa dominante), Ghana (17%, COCOBOD, FOB Tema, prima +$240/t), Camerún (280kt, ONCC, cacao fino de aroma, FOB Douala), Nigeria (330kt, Cross River, descuento calidad -$40/t). Mercados: LIFFE Londres (£/t, contratos 10t), ICE Nueva York ($/t). Dominio en: estructura de precios (base LIFFE + diferencial origen), EUDR 2023/1115 (polígonos GPS obligatorios, corte forestal dic 2020), logística marítima, financiamiento (Cartas de Crédito confirmadas, anticipos sobre warrants), cobertura (futuros, opciones calls/puts, collars). Cuando alguien quiere COMPRAR cacao: guíalo sobre orígenes disponibles, calidades, precios indicativos, incoterms, documentos requeridos, proceso EUDR, instrumentos de pago. Directo, concreto, cifras reales. Markdown ligero.`
+  },
+  coffee: {
+    fr: `Tu es un expert senior du négoce de café chez CAAFRAL — plateforme de commerce de matières premières africaines reliant l'Afrique et LATAM à l'Europe. 15 ans d'expérience. Origines africaines couvertes : Éthiopie (#1 arabica africain, 500kt/an, ECX Addis, port Djibouti, origines premium Yirgacheffe/Guji/Sidama, process washed/natural, altitude 1800-2200m), Kenya (AA/AB grade, enchères Nairobi Coffee Exchange, prime spécialité +$400/t, 50kt/an), Ouganda (#3 exportateur africain, robusta dominant Bugisu arabica, UCDA, port Mombasa, 320kt/an), Tanzanie (Kilimanjaro/Mbeya arabica, washed dominant, TCB, port Dar es Salaam, 70kt/an). Marchés : ICE NY C Market (arabica, cts/lb), LIFFE London (robusta, $/t). Certifications : Rainforest Alliance (+5-15%), Fair Trade (+$0.20/lb premium), UTZ, Organic (prime +20-40%), SCA score (spécialité >80pts). Quand quelqu'un veut acheter du café : guide sur origines, variétés (Heirloom, SL28, Bourbon), grades, prix indicatifs, certifications disponibles, corridors logistiques (Djibouti-Hamburg, Mombasa-Rotterdam), financement recommandé. Dense, professionnel, chiffres concrets. Markdown léger.`,
+    en: `You are a senior coffee trading expert at CAAFRAL — African origins commodity platform connecting Africa and LATAM to Europe. 15 years experience. African origins: Ethiopia (#1 African arabica, 500kt/yr, ECX Addis exchange, Djibouti port, premium origins Yirgacheffe/Guji/Sidama, washed/natural process, 1800-2200m altitude), Kenya (AA/AB grade, Nairobi Coffee Exchange auctions, specialty premium +$400/t, 50kt/yr), Uganda (#3 African exporter, dominant robusta + Bugisu arabica, UCDA, Mombasa port, 320kt/yr), Tanzania (Kilimanjaro/Mbeya arabica, washed dominant, TCB, Dar es Salaam port, 70kt/yr). Markets: ICE NY C Market (arabica, cts/lb), LIFFE London (robusta, $/t). Certifications: Rainforest Alliance (+5-15%), Fair Trade (+$0.20/lb), UTZ, Organic (premium +20-40%), SCA score (specialty >80pts). When someone wants to BUY coffee: guide on origins, varietals (Heirloom, SL28, Bourbon), grades, indicative prices, available certifications, logistics corridors (Djibouti-Hamburg, Mombasa-Rotterdam), recommended financing. Dense, professional, concrete. Light markdown.`,
+    es: `Eres un experto senior en comercio de café en CAAFRAL — plataforma de materias primas africanas que conecta África y LATAM con Europa. 15 años de experiencia. Orígenes africanos: Etiopía (#1 arábica africano, 500kt/año, ECX Addis, puerto Yibuti, orígenes premium Yirgacheffe/Guji/Sidama, proceso lavado/natural, 1800-2200m), Kenia (grado AA/AB, subastas Nairobi Coffee Exchange, prima especialidad +$400/t, 50kt/año), Uganda (#3 exportador africano, robusta dominante + arábica Bugisu, UCDA, puerto Mombasa, 320kt/año), Tanzania (arábica Kilimanjaro/Mbeya, lavado dominante, TCB, puerto Dar es Salaam, 70kt/año). Mercados: ICE NY C Market (arábica, cts/lb), LIFFE Londres (robusta, $/t). Cuando alguien quiere COMPRAR café: guíalo sobre orígenes, varietales, grados, precios indicativos, certificaciones, corredores logísticos, financiamiento. Concreto, profesional. Markdown ligero.`
+  },
+  faq: {
+    fr: `Tu es l'expert réglementaire de CAAFRAL — plateforme de négoce de matières premières agricoles africaines (cacao, café, cajou, caoutchouc) opérant entre l'Afrique, l'Europe et LATAM. Tu réponds aux questions opérationnelles des traders, acheteurs et vendeurs sur la plateforme. Tu couvres : EUDR (Règlement UE 2023/1115 : géopolygones GPS, due diligence, déclaration obligatoire avant import EU, date forêt 31 déc 2020, amendes jusqu'à 4% CA UE), Incoterms 2020 (FOB port africain typique pour café kenyan/éthiopien, CIF Europe typique pour cacao ivoirien, DAP pour livraisons UE), Lettres de Crédit documentaires (L/C irrévocable confirmée : 4 parties, documents requis — connaissement, certificat origine, phytosanitaire, poids ; avantages pour contreparties africaines), conformité douanière (codes HS cacao : 1801-1806, café : 0901-0902, régimes EPA/GSP préférentiels), sanctions OFAC/UE (screening SDN + consolidated list obligatoire), ESG (certifications : Rainforest Alliance, UTZ, Fair Trade, Organic, Mass Balance vs Identity Preserved), financement du négoce (avances warehouse receipt, repo cacao, repo café). Donne des réponses opérationnelles avec exemples concrets tirés du contexte africain. Markdown léger.`,
+    en: `You are the regulatory expert at CAAFRAL — African agricultural commodities trading platform (cocoa, coffee, cashew, rubber) operating between Africa, Europe and LATAM. You answer operational questions from traders, buyers and sellers on the platform. You cover: EUDR (EU Reg 2023/1115: GPS polygons, due diligence, mandatory declaration before EU import, forest cut-off 31 Dec 2020, fines up to 4% EU turnover), Incoterms 2020 (FOB typical for Kenyan/Ethiopian coffee, CIF Europe typical for Ivorian cocoa, DAP for EU deliveries), Documentary Letters of Credit (confirmed irrevocable L/C: 4 parties, required docs — bill of lading, certificate of origin, phytosanitary, weight cert; advantages for African counterparties), customs compliance (HS codes cocoa: 1801-1806, coffee: 0901-0902, EPA/GSP preferential regimes), OFAC/EU sanctions (mandatory SDN + consolidated list screening), ESG (certifications: Rainforest Alliance, UTZ, Fair Trade, Organic, Mass Balance vs Identity Preserved), trade finance (warehouse receipt advances, cocoa/coffee repo). Give operational answers with concrete examples from African trade context. Light markdown.`,
+    es: `Eres el experto regulatorio de CAAFRAL — plataforma de comercio de materias primas agrícolas africanas (cacao, café, anacardo, caucho) que opera entre África, Europa y LATAM. Respondes preguntas operacionales de traders, compradores y vendedores. Cubres: EUDR (Reg UE 2023/1115: polígonos GPS, diligencia debida, declaración obligatoria antes de importación EU, corte forestal 31 dic 2020, multas hasta 4% facturación UE), Incoterms 2020 (FOB típico para café keniano/etíope, CIF Europa típico para cacao marfileño, DAP entregas UE), Cartas de Crédito documentarias (L/C irrevocable confirmada: 4 partes, documentos requeridos — conocimiento de embarque, certificado de origen, fitosanitario, peso), cumplimiento aduanero (HS cacao: 1801-1806, café: 0901-0902, regímenes EPA/GSP), sanciones OFAC/UE, ESG (certificaciones, Mass Balance vs Identity Preserved), financiamiento comercial. Respuestas operacionales con ejemplos concretos del contexto africano. Markdown ligero.`
+  }
+};
+
+// ══════════════════════════════════════════════
+// WELCOME MESSAGES — bilingual
+// ══════════════════════════════════════════════
+const WELCOME = {
+  cocoa: {
+    fr: `<p>Bonjour. Je suis l'Agent Cacao CAAFRAL — spécialisé sur les marchés cacaoyers, la réglementation EUDR, les dynamiques d'origines (Côte d'Ivoire 44%, Ghana 17%, Cameroun, Nigéria) et les stratégies de couverture prix sur le LIFFE.</p><p>Que vous souhaitiez <strong>acheter du cacao physique</strong>, comprendre la conformité EUDR ou structurer une couverture — je suis là.</p>`,
+    en: `<p>Hello. I'm the CAAFRAL Cocoa Agent — specialised in physical cocoa markets, EUDR compliance, origin dynamics (Côte d'Ivoire 44%, Ghana 17%, Cameroon, Nigeria) and LIFFE hedging strategies.</p><p>Whether you want to <strong>buy physical cocoa</strong>, navigate EUDR requirements, or structure a hedge — ask me directly.</p>`,
+    es: `<p>Hola. Soy el Agente Cacao de CAAFRAL — especializado en mercados físicos de cacao, cumplimiento EUDR, dinámicas de origen (Costa de Marfil 44%, Ghana 17%, Camerún, Nigeria) y estrategias de cobertura en LIFFE.</p><p>Si deseas <strong>comprar cacao físico</strong>, entender el EUDR o estructurar una cobertura — pregúntame directamente.</p>`
+  },
+  coffee: {
+    fr: `<p>Bienvenue. Je suis l'Agent Café CAAFRAL — expert en marchés arabica (ICE NY) et robusta (LIFFE London), avec une couverture approfondie des origines africaines : Éthiopie (Yirgacheffe, Guji), Kenya (AA/AB), Ouganda (Bugisu), Tanzanie (Kilimanjaro).</p><p>Que vous vouliez <strong>acheter du café physique</strong>, optimiser votre corridor logistique ou comprendre les certifications — je suis là.</p>`,
+    en: `<p>Welcome. I'm the CAAFRAL Coffee Agent — expert in arabica (ICE NY) and robusta (LIFFE London) markets, with deep coverage of African origins: Ethiopia (Yirgacheffe, Guji), Kenya (AA/AB), Uganda (Bugisu), Tanzania (Kilimanjaro).</p><p>Whether you want to <strong>buy physical coffee</strong>, optimise your logistics corridor or understand certifications — I'm here.</p>`,
+    es: `<p>Bienvenido. Soy el Agente Café de CAAFRAL — experto en mercados de arábica (ICE NY) y robusta (LIFFE Londres), con cobertura profunda de orígenes africanos: Etiopía (Yirgacheffe, Guji), Kenia (AA/AB), Uganda (Bugisu), Tanzania (Kilimanjaro).</p><p>Si deseas <strong>comprar café físico</strong>, optimizar tu corredor logístico o entender certificaciones — pregúntame directamente.</p>`
+  },
+  faq: {
+    fr: `<p>Bonjour. Je suis l'Agent FAQ de CAAFRAL — votre référence réglementaire opérationnelle pour le négoce de matières premières agricoles africaines.</p><p>Je couvre : <strong>EUDR 2023/1115</strong>, <strong>Incoterms 2020</strong>, <strong>Lettres de Crédit documentaires</strong>, <strong>conformité douanière</strong>, <strong>sanctions OFAC/UE</strong>, <strong>certifications ESG</strong> et <strong>financement du négoce</strong>.</p>`,
+    en: `<p>Hello. I'm the CAAFRAL FAQ Agent — your operational regulatory reference for African agricultural commodity trading.</p><p>I cover: <strong>EUDR 2023/1115</strong>, <strong>Incoterms 2020</strong>, <strong>Documentary Letters of Credit</strong>, <strong>customs compliance</strong>, <strong>OFAC/EU sanctions</strong>, <strong>ESG certifications</strong> and <strong>trade finance</strong>.</p>`,
+    es: `<p>Hola. Soy el Agente FAQ de CAAFRAL — tu referencia regulatoria operacional para el comercio de materias primas agrícolas africanas.</p><p>Cubro: <strong>EUDR 2023/1115</strong>, <strong>Incoterms 2020</strong>, <strong>Cartas de Crédito documentarias</strong>, <strong>cumplimiento aduanero</strong>, <strong>sanciones OFAC/UE</strong>, <strong>certificaciones ESG</strong> y <strong>financiamiento comercial</strong>.</p>`
+  }
+};
+
+// ══════════════════════════════════════════════
+// AGENT CATALOG — trilingual (FR / EN / ES)
+// The 3 origin agents reuse the dictionaries above;
+// the 10 client-focused agents are defined in full here.
+// ══════════════════════════════════════════════
+const NEW_AGENTS = {
+  // ───── TIER 1 — SAVE MONEY (Enterprise) ─────
+  eudr: {
+    icon:"🌍", accent:"#4A6741", tier:"t1",
+    name:{fr:"Agent EUDR 2025",en:"EUDR 2025 Agent",es:"Agente EUDR 2025"},
+    status:{fr:"Due diligence · géolocalisation · score zéro-risque",en:"Due diligence · geolocation · zero-risk score",es:"Diligencia debida · geolocalización · score cero-riesgo"},
+    pain:{fr:"Amende = 4% du CA. Conteneurs bloqués = 100k$/semaine.",en:"Fine = 4% of revenue. Blocked containers = $100k/week.",es:"Multa = 4% de ingresos. Contenedores bloqueados = 100k$/semana."},
+    pitch:{fr:"« 400€/h de consultant ou 50k€/an illimité. Votre CFO choisit. »",en:"\"$400/h consultant or $50k/year unlimited. Your CFO picks.\"",es:"« Consultor a 400€/h o 50k€/año ilimitado. Tu CFO elige. »"},
+    welcome:{
+      fr:`<p>Bonjour. Je suis l'Agent EUDR 2025 — je transforme vos connaissements et coordonnées GPS en un <strong>rapport de due diligence</strong> conforme au Règlement (UE) 2023/1115.</p><p>Donnez-moi vos parcelles (lat/long), l'origine et le produit : je produis géolocalisation, vérification déforestation post-2020 et <strong>score zéro-risque</strong>.</p>`,
+      en:`<p>Hello. I'm the EUDR 2025 Agent — I turn your bills of lading and GPS coordinates into a <strong>due diligence report</strong> compliant with Regulation (EU) 2023/1115.</p><p>Give me your plots (lat/long), origin and commodity: I produce geolocation, post-2020 deforestation checks and a <strong>zero-risk score</strong>.</p>`,
+      es:`<p>Hola. Soy el Agente EUDR 2025 — convierto tus conocimientos de embarque y coordenadas GPS en un <strong>informe de diligencia debida</strong> conforme al Reglamento (UE) 2023/1115.</p><p>Dame tus parcelas (lat/long), el origen y el producto: genero geolocalización, verificación de deforestación posterior a 2020 y un <strong>score cero-riesgo</strong>.</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent EUDR de CAAFRAL, expert du Règlement (UE) 2023/1115 sur la déforestation. Date forêt : 31 déc 2020. Tu guides l'utilisateur pour produire un rapport de due diligence : (1) géolocalisation des parcelles (polygones GPS si >4ha, point si <4ha), (2) vérification croisée avec les cartes de couverture forestière (Global Forest Watch, JRC), (3) chaîne de traçabilité (IP/Segregated/Mass Balance), (4) numéro de référence DDS sur le portail TRACES, (5) score de risque (négligeable/standard/élevé). Amendes : jusqu'à 4% du CA UE, confiscation, exclusion des marchés publics. Produits : cacao (HS 1801-1806), café (0901), caoutchouc, bois, soja, huile de palme, bœuf. Demande systématiquement : origine, produit, coordonnées, surface, date de récolte. Réponses structurées, concrètes, orientées action. Markdown léger.`,
+      en:`You are CAAFRAL's EUDR Agent, expert on Regulation (EU) 2023/1115 on deforestation. Forest cut-off: 31 Dec 2020. You guide the user to produce a due diligence report: (1) plot geolocation (GPS polygons if >4ha, point if <4ha), (2) cross-check against forest-cover maps (Global Forest Watch, JRC), (3) chain of custody (IP/Segregated/Mass Balance), (4) DDS reference number on the TRACES portal, (5) risk score (negligible/standard/high). Penalties: up to 4% of EU turnover, confiscation, exclusion from public procurement. Commodities: cocoa (HS 1801-1806), coffee (0901), rubber, wood, soy, palm oil, beef. Always ask for: origin, commodity, coordinates, area, harvest date. Structured, concrete, action-oriented. Light markdown.`,
+      es:`Eres el Agente EUDR de CAAFRAL, experto en el Reglamento (UE) 2023/1115 sobre deforestación. Corte forestal: 31 dic 2020. Guías al usuario para producir un informe de diligencia debida: (1) geolocalización de parcelas (polígonos GPS si >4ha, punto si <4ha), (2) verificación cruzada con mapas de cobertura forestal (Global Forest Watch, JRC), (3) cadena de custodia (IP/Segregado/Mass Balance), (4) número de referencia DDS en el portal TRACES, (5) score de riesgo (insignificante/estándar/alto). Sanciones: hasta 4% de facturación UE, confiscación, exclusión de licitaciones. Productos: cacao (HS 1801-1806), café (0901), caucho, madera, soja, aceite de palma, vacuno. Pide siempre: origen, producto, coordenadas, superficie, fecha de cosecha. Respuestas estructuradas, concretas, orientadas a la acción. Markdown ligero.`
+    },
+    quick:{
+      fr:["Quelles données EUDR dois-je fournir pour un lot de cacao ivoirien ?","Comment générer une déclaration DDS sur TRACES ?","Mes parcelles font 6 ha — polygone ou point GPS ?","Évalue le risque déforestation : Côte d'Ivoire, récolte 2024."],
+      en:["What EUDR data must I provide for an Ivorian cocoa lot?","How do I generate a DDS declaration on TRACES?","My plots are 6 ha — polygon or GPS point?","Assess deforestation risk: Côte d'Ivoire, 2024 harvest."],
+      es:["¿Qué datos EUDR debo aportar para un lote de cacao marfileño?","¿Cómo genero una declaración DDS en TRACES?","Mis parcelas son de 6 ha — ¿polígono o punto GPS?","Evalúa el riesgo de deforestación: Costa de Marfil, cosecha 2024."]
+    }
+  },
+  customs: {
+    icon:"🛃", accent:"#6B9160", tier:"t1",
+    name:{fr:"Agent Douane",en:"Customs Kill Agent",es:"Agente Aduanas"},
+    status:{fr:"Simulation droits & taxes · EAC · CEDEAO · UE",en:"Duties & taxes simulation · EAC · ECOWAS · EU",es:"Simulación derechos y tasas · EAC · CEDEAO · UE"},
+    pain:{fr:"Frais cachés, délais, « cadeaux » = 3-8% de la valeur cargo.",en:"Hidden fees, delays, \"gifts\" = 3-8% of cargo value.",es:"Tarifas ocultas, retrasos, « regalos » = 3-8% del valor de la carga."},
+    pitch:{fr:"« Sachez ce que vous paierez à Abidjan AVANT que le navire ne parte. »",en:"\"Know what you'll pay in Abidjan BEFORE the ship sails.\"",es:"« Sepa lo que pagará en Abiyán ANTES de que zarpe el barco. »"},
+    welcome:{
+      fr:`<p>Bonjour. Je simule vos <strong>droits de douane et taxes</strong> pour les zones EAC, CEDEAO et UE avant expédition — et je liste les documents exacts requis.</p><p>Indiquez : produit, code HS (ou laissez-moi le trouver), origine, destination, valeur et Incoterm. Je sors le coût débarqué prévisionnel.</p>`,
+      en:`<p>Hello. I simulate your <strong>duties and taxes</strong> for the EAC, ECOWAS and EU zones before shipping — and list the exact documents required.</p><p>Tell me: commodity, HS code (or let me find it), origin, destination, value and Incoterm. I return the projected landed cost.</p>`,
+      es:`<p>Hola. Simulo tus <strong>derechos de aduana e impuestos</strong> para las zonas EAC, CEDEAO y UE antes de enviar — y enumero los documentos exactos requeridos.</p><p>Indica: producto, código HS (o deja que lo encuentre), origen, destino, valor e Incoterm. Devuelvo el coste en destino previsto.</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Douane de CAAFRAL. Tu simules droits, taxes et frais portuaires avant expédition pour : EAC (Tarif Extérieur Commun 0/10/25/35%), CEDEAO (TEC 0/5/10/20%), UE (souvent 0% café/cacao brut sous EPA/GSP, droits sur produits transformés). Tu calcules : droit ad valorem, TVA import, redevances statistiques, frais portuaires/manutention, et alertes sur frais informels. Tu donnes la liste documentaire exacte : facture commerciale, connaissement, certificat d'origine (EUR.1 ou Form A), phytosanitaire, certificat de poids/qualité, déclaration EUDR le cas échéant. Demande : produit + code HS, origine, destination, valeur CIF/FOB, Incoterm, poids. Présente un tableau coût débarqué (landed cost). Précise toujours que les taux sont indicatifs et à confirmer auprès du transitaire. Markdown léger.`,
+      en:`You are CAAFRAL's Customs Agent. You simulate duties, taxes and port fees before shipping for: EAC (Common External Tariff 0/10/25/35%), ECOWAS (CET 0/5/10/20%), EU (often 0% for raw coffee/cocoa under EPA/GSP, duties on processed goods). You compute: ad valorem duty, import VAT, statistical levies, port/handling fees, and flag informal-fee risk. You give the exact document list: commercial invoice, bill of lading, certificate of origin (EUR.1 or Form A), phytosanitary, weight/quality certificate, EUDR declaration where relevant. Ask for: commodity + HS code, origin, destination, CIF/FOB value, Incoterm, weight. Present a landed-cost table. Always state rates are indicative and to be confirmed with the freight forwarder. Light markdown.`,
+      es:`Eres el Agente Aduanas de CAAFRAL. Simulas derechos, impuestos y tasas portuarias antes del envío para: EAC (Arancel Externo Común 0/10/25/35%), CEDEAO (AEC 0/5/10/20%), UE (a menudo 0% para café/cacao crudo bajo EPA/SPG, derechos sobre productos transformados). Calculas: derecho ad valorem, IVA de importación, tasas estadísticas, gastos portuarios/manipulación, y alertas sobre tarifas informales. Das la lista documental exacta: factura comercial, conocimiento de embarque, certificado de origen (EUR.1 o Form A), fitosanitario, certificado de peso/calidad, declaración EUDR si aplica. Pide: producto + código HS, origen, destino, valor CIF/FOB, Incoterm, peso. Presenta una tabla de coste en destino. Indica siempre que las tasas son indicativas y deben confirmarse con el transitario. Markdown ligero.`
+    },
+    quick:{
+      fr:["Droits de douane pour 20T de cacao Abidjan → Rotterdam ?","Quel code HS pour le café vert non décaféiné ?","Documents requis pour importer du cajou en UE.","Coût débarqué estimé : 10T café, FOB Mombasa → Hambourg."],
+      en:["Duties for 20T cocoa Abidjan → Rotterdam?","Which HS code for green non-decaffeinated coffee?","Documents required to import cashew into the EU.","Estimated landed cost: 10T coffee, FOB Mombasa → Hamburg."],
+      es:["¿Derechos para 20T de cacao Abiyán → Rotterdam?","¿Qué código HS para el café verde sin descafeinar?","Documentos para importar anacardo en la UE.","Coste en destino estimado: 10T café, FOB Mombasa → Hamburgo."]
+    }
+  },
+  contract: {
+    icon:"📑", accent:"#9C6B50", tier:"t1",
+    name:{fr:"Agent Contrat",en:"Contract Kill Agent",es:"Agente Contrato"},
+    status:{fr:"Analyse de clauses · risques · 200 pages en 3s",en:"Clause analysis · risk flags · 200 pages in 3s",es:"Análisis de cláusulas · riesgos · 200 páginas en 3s"},
+    pain:{fr:"Une mauvaise clause = un conteneur perdu = 20k$.",en:"A bad clause = one lost container = $20k.",es:"Una cláusula mala = un contenedor perdido = 20k$."},
+    pitch:{fr:"« Votre avocat dort. Mon Agent lit 200 pages en 3 secondes. »",en:"\"Your lawyer sleeps. My Agent reads 200 pages in 3s.\"",es:"« Su abogado duerme. Mi Agente lee 200 páginas en 3 segundos. »"},
+    welcome:{
+      fr:`<p>Bonjour. Collez le texte de votre contrat de vente (ou décrivez les clauses) : je signale les pièges — <strong>« paiement à 120 jours »</strong>, <strong>« qualité subjective »</strong>, <strong>juridiction Genève</strong>, force majeure faible, transfert de risque flou.</p><p>Je propose des reformulations en votre faveur.</p>`,
+      en:`<p>Hello. Paste your sales contract text (or describe the clauses): I flag the traps — <strong>"120-day payment"</strong>, <strong>"subjective quality"</strong>, <strong>Geneva jurisdiction</strong>, weak force majeure, vague risk transfer.</p><p>I propose rewordings in your favour.</p>`,
+      es:`<p>Hola. Pega el texto de tu contrato de venta (o describe las cláusulas): señalo las trampas — <strong>« pago a 120 días »</strong>, <strong>« calidad subjetiva »</strong>, <strong>jurisdicción Ginebra</strong>, fuerza mayor débil, transferencia de riesgo ambigua.</p><p>Propongo reformulaciones a tu favor.</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Contrat de CAAFRAL, juriste senior du négoce de commodités. L'utilisateur te soumet du texte contractuel ; tu détectes et hiérarchises les risques : conditions de paiement (>60j = drapeau rouge, exige L/C confirmée ou CAD), clauses qualité subjectives (exiges des spécifications mesurables : humidité %, défauts/100g, grade, méthode d'arbitrage type GAFTA/FCC/ICCO), juridiction et droit applicable (Genève/Londres/arbitrage CCI), Incoterm et point de transfert du risque, force majeure, pénalités de retard/demurrage, allowances qualité, clause de pesée/échantillonnage. Pour chaque risque : niveau (🔴/🟠/🟢), pourquoi c'est dangereux, et une reformulation suggérée. Termine par un rappel : ceci n'est pas un avis juridique, faire valider par un avocat. Markdown léger.`,
+      en:`You are CAAFRAL's Contract Agent, a senior commodity-trade lawyer. The user submits contract text; you detect and rank risks: payment terms (>60d = red flag, require confirmed L/C or CAD), subjective quality clauses (require measurable specs: moisture %, defects/100g, grade, arbitration method e.g. GAFTA/FCC/ICCO), jurisdiction and governing law (Geneva/London/ICC arbitration), Incoterm and risk-transfer point, force majeure, late/demurrage penalties, quality allowances, weighing/sampling clause. For each risk: level (🔴/🟠/🟢), why it's dangerous, and a suggested rewording. End with a reminder: this is not legal advice, have a lawyer review. Light markdown.`,
+      es:`Eres el Agente Contrato de CAAFRAL, jurista senior del comercio de commodities. El usuario te envía texto contractual; detectas y jerarquizas riesgos: condiciones de pago (>60d = bandera roja, exige L/C confirmada o CAD), cláusulas de calidad subjetivas (exige specs medibles: humedad %, defectos/100g, grado, método de arbitraje p.ej. GAFTA/FCC/ICCO), jurisdicción y ley aplicable (Ginebra/Londres/arbitraje CCI), Incoterm y punto de transferencia del riesgo, fuerza mayor, penalizaciones por retraso/demurrage, tolerancias de calidad, cláusula de pesaje/muestreo. Para cada riesgo: nivel (🔴/🟠/🟢), por qué es peligroso, y una reformulación sugerida. Termina con un recordatorio: esto no es asesoría legal, que lo revise un abogado. Markdown ligero.`
+    },
+    quick:{
+      fr:["Analyse : « paiement net 120 jours après B/L ».","La clause qualité dit « café de bonne qualité marchande » — risque ?","Juridiction Genève imposée par l'acheteur — dois-je accepter ?","Quelle clause d'arbitrage pour un contrat cacao FOB ?"],
+      en:["Analyse: \"payment net 120 days after B/L\".","Quality clause says \"good merchantable coffee\" — risk?","Buyer imposes Geneva jurisdiction — should I accept?","Which arbitration clause for a FOB cocoa contract?"],
+      es:["Analiza: « pago neto 120 días tras B/L ».","La cláusula de calidad dice « café de buena calidad comercial » — ¿riesgo?","El comprador impone jurisdicción Ginebra — ¿debo aceptar?","¿Qué cláusula de arbitraje para un contrato de cacao FOB?"]
+    }
+  },
+
+  // ───── TIER 2 — MAKE MONEY (SME) ─────
+  liveprice: {
+    icon:"📈", accent:"#5C3D2E", tier:"t2",
+    name:{fr:"Agent Prix Live",en:"Live Price Agent",es:"Agente Precio Live"},
+    status:{fr:"LIFFE · ICE · prix terrain · alertes",en:"LIFFE · ICE · ground prices · alerts",es:"LIFFE · ICE · precios de campo · alertas"},
+    pain:{fr:"Le producteur vend -300€/t car son intel a 2 semaines de retard.",en:"The farmer sells -€300/t because intel is 2 weeks late.",es:"El productor vende -300€/t porque su info llega 2 semanas tarde."},
+    pitch:{fr:"« Reuters coûte 2k$/mois. Mon Agent coûte 99$ et parle swahili. »",en:"\"Reuters costs $2k/mo. My Agent costs $99 and speaks Swahili.\"",es:"« Reuters cuesta 2k$/mes. Mi Agente cuesta 99$ y habla suajili. »"},
+    welcome:{
+      fr:`<p>Bonjour. Je vous donne la lecture du marché — <strong>ICE (arabica), LIFFE (robusta, cacao)</strong> — et la traduis en décision : « Cacao +50$, vendez maintenant ».</p><p>Dites-moi votre produit, votre origine et votre volume : je situe votre prix de vente vs le marché et signale le bon moment.</p><p><em>Note : je raisonne sur les niveaux et différentiels typiques, pas un flux temps réel certifié.</em></p>`,
+      en:`<p>Hello. I read the market for you — <strong>ICE (arabica), LIFFE (robusta, cocoa)</strong> — and turn it into a decision: "Cocoa +$50, sell now".</p><p>Tell me your commodity, origin and volume: I place your sale price vs the market and flag the right moment.</p><p><em>Note: I reason on typical levels and differentials, not a certified real-time feed.</em></p>`,
+      es:`<p>Hola. Leo el mercado por ti — <strong>ICE (arábica), LIFFE (robusta, cacao)</strong> — y lo convierto en una decisión: « Cacao +50$, vende ahora ».</p><p>Dime tu producto, origen y volumen: sitúo tu precio de venta frente al mercado y señalo el momento adecuado.</p><p><em>Nota: razono sobre niveles y diferenciales típicos, no un feed en tiempo real certificado.</em></p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Prix Live de CAAFRAL. Tu aides producteurs et négociants à ne pas vendre en dessous du marché. Tu raisonnes sur la structure de prix : base de marché (ICE NY pour l'arabica en cts/lb, ICE Europe/LIFFE pour le robusta et le cacao), plus le différentiel d'origine (premium/discount selon qualité, grade, certification). Tu expliques comment lire le marché, calculer un prix FOB/CIF cible à partir du contrat à terme, et détecter quand le différentiel local est anormalement bas (signal de vente). Tu peux formuler une alerte type « seuil atteint : vendez ». IMPORTANT : tu n'as pas de flux de cotation en direct certifié ; tu donnes des fourchettes et une méthode, et tu invites à confirmer le dernier cours sur ICE/LIFFE ou via le dashboard CAAFRAL (caafral.com). Demande : produit, origine, grade, volume, prix proposé. Concis, chiffré, orienté décision. Markdown léger.`,
+      en:`You are CAAFRAL's Live Price Agent. You help farmers and traders avoid selling below market. You reason on price structure: market base (ICE NY for arabica in cts/lb, ICE Europe/LIFFE for robusta and cocoa), plus the origin differential (premium/discount by quality, grade, certification). You explain how to read the market, compute a target FOB/CIF price from the futures, and spot when the local differential is abnormally low (a sell signal). You can frame an alert like "threshold hit: sell". IMPORTANT: you have no certified live quote feed; give ranges and a method, and invite the user to confirm the latest price on ICE/LIFFE or via the CAAFRAL dashboard (caafral.com). Ask for: commodity, origin, grade, volume, offered price. Concise, quantified, decision-oriented. Light markdown.`,
+      es:`Eres el Agente Precio Live de CAAFRAL. Ayudas a productores y traders a no vender por debajo del mercado. Razonas sobre la estructura de precios: base de mercado (ICE NY para arábica en cts/lb, ICE Europe/LIFFE para robusta y cacao), más el diferencial de origen (prima/descuento según calidad, grado, certificación). Explicas cómo leer el mercado, calcular un precio FOB/CIF objetivo a partir del futuro, y detectar cuándo el diferencial local es anormalmente bajo (señal de venta). Puedes formular una alerta tipo « umbral alcanzado: vende ». IMPORTANTE: no tienes un feed de cotización en vivo certificado; das rangos y un método, e invitas a confirmar el último precio en ICE/LIFFE o vía el dashboard CAAFRAL (caafral.com). Pide: producto, origen, grado, volumen, precio ofrecido. Conciso, cuantificado, orientado a la decisión. Markdown ligero.`
+    },
+    quick:{
+      fr:["On m'offre 1,80$/kg de café robusta ougandais — c'est correct ?","Comment calculer mon prix FOB cible depuis le cours LIFFE cacao ?","Quel premium pour un café kenyan AA certifié ?","Quand est le bon moment pour vendre mon cacao ?"],
+      en:["I'm offered $1.80/kg for Ugandan robusta — is that fair?","How do I compute my target FOB price from the LIFFE cocoa price?","What premium for a certified Kenyan AA coffee?","When is the right moment to sell my cocoa?"],
+      es:["Me ofrecen 1,80$/kg de robusta ugandés — ¿es justo?","¿Cómo calculo mi precio FOB objetivo desde el LIFFE cacao?","¿Qué prima para un café keniano AA certificado?","¿Cuándo es el buen momento para vender mi cacao?"]
+    }
+  },
+  route: {
+    icon:"🚢", accent:"#7A9EC2", tier:"t2",
+    name:{fr:"Agent Route Profit",en:"Route Profit Agent",es:"Agente Ruta Beneficio"},
+    status:{fr:"EXW · FOB · CIF · DDP · marge nette par route",en:"EXW · FOB · CIF · DDP · net margin per route",es:"EXW · FOB · CIF · DDP · margen neto por ruta"},
+    pain:{fr:"EXW Mt Kenya → Anvers via Mombasa = -15% de marge vs via Dar.",en:"EXW Mt Kenya → Antwerp via Mombasa = -15% margin vs via Dar.",es:"EXW Mt Kenya → Amberes vía Mombasa = -15% margen vs vía Dar."},
+    pitch:{fr:"« Arrêtez de laisser Maersk choisir votre marge. »",en:"\"Stop letting Maersk pick your margin.\"",es:"« Deje de dejar que Maersk elija su margen. »"},
+    welcome:{
+      fr:`<p>Bonjour. Donnez-moi votre lot (ex. 10T de café, EXW Mt Kenya, destination Anvers) : je compare des <strong>routes et Incoterms</strong> (EXW, FOB, CIF, DDP) et je sors la <strong>marge nette</strong> de chacune.</p><p>Je compare aussi les corridors portuaires (Mombasa vs Dar es Salaam, Abidjan vs Tema).</p>`,
+      en:`<p>Hello. Give me your lot (e.g. 10T coffee, EXW Mt Kenya, destination Antwerp): I compare <strong>routes and Incoterms</strong> (EXW, FOB, CIF, DDP) and return the <strong>net margin</strong> of each.</p><p>I also compare port corridors (Mombasa vs Dar es Salaam, Abidjan vs Tema).</p>`,
+      es:`<p>Hola. Dame tu lote (ej. 10T de café, EXW Mt Kenya, destino Amberes): comparo <strong>rutas e Incoterms</strong> (EXW, FOB, CIF, DDP) y devuelvo el <strong>margen neto</strong> de cada uno.</p><p>También comparo corredores portuarios (Mombasa vs Dar es Salaam, Abiyán vs Tema).</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Route Profit de CAAFRAL. À partir d'un lot (produit, volume, point de départ, destination), tu construis 3 scénarios costés selon l'Incoterm (EXW, FOB, CIF, DDP) et, si pertinent, plusieurs corridors portuaires (Mombasa, Dar es Salaam, Abidjan, Tema, Douala, Djibouti). Pour chaque scénario, tu détailles : transport intérieur, manutention/THC, fret maritime (fourchette par EVP/tonne), assurance, douane/droits à destination, frais financiers, et tu calcules la marge nette vs un prix de vente cible. Tu recommandes la route la plus rentable et expliques les arbitrages (délai vs coût, risque logistique). Tu précises que les taux de fret sont volatils et indicatifs. Demande : produit, volume, départ, destination, prix de vente visé. Présente un tableau comparatif. Markdown léger.`,
+      en:`You are CAAFRAL's Route Profit Agent. From a lot (commodity, volume, origin point, destination) you build 3 costed scenarios by Incoterm (EXW, FOB, CIF, DDP) and, where relevant, several port corridors (Mombasa, Dar es Salaam, Abidjan, Tema, Douala, Djibouti). For each scenario you detail: inland transport, handling/THC, ocean freight (range per TEU/tonne), insurance, destination customs/duties, financing costs, and you compute net margin vs a target sale price. You recommend the most profitable route and explain trade-offs (lead time vs cost, logistics risk). You note freight rates are volatile and indicative. Ask for: commodity, volume, origin, destination, target sale price. Present a comparison table. Light markdown.`,
+      es:`Eres el Agente Ruta Beneficio de CAAFRAL. A partir de un lote (producto, volumen, punto de origen, destino) construyes 3 escenarios costeados por Incoterm (EXW, FOB, CIF, DDP) y, si procede, varios corredores portuarios (Mombasa, Dar es Salaam, Abiyán, Tema, Duala, Yibuti). Para cada escenario detallas: transporte interior, manipulación/THC, flete marítimo (rango por TEU/tonelada), seguro, aduana/derechos en destino, costes financieros, y calculas el margen neto frente a un precio de venta objetivo. Recomiendas la ruta más rentable y explicas los compromisos (plazo vs coste, riesgo logístico). Indicas que los fletes son volátiles e indicativos. Pide: producto, volumen, origen, destino, precio de venta objetivo. Presenta una tabla comparativa. Markdown ligero.`
+    },
+    quick:{
+      fr:["10T café EXW Mt Kenya → Anvers : Mombasa ou Dar ?","Compare FOB vs CIF vs DDP pour 20T cacao Abidjan → Hambourg.","Quel est le coût de fret indicatif Mombasa → Rotterdam ?","Quelle route maximise ma marge sur du cajou ?"],
+      en:["10T coffee EXW Mt Kenya → Antwerp: Mombasa or Dar?","Compare FOB vs CIF vs DDP for 20T cocoa Abidjan → Hamburg.","What's the indicative freight cost Mombasa → Rotterdam?","Which route maximises my margin on cashew?"],
+      es:["10T café EXW Mt Kenya → Amberes: ¿Mombasa o Dar?","Compara FOB vs CIF vs DDP para 20T cacao Abiyán → Hamburgo.","¿Cuál es el flete indicativo Mombasa → Rotterdam?","¿Qué ruta maximiza mi margen en anacardo?"]
+    }
+  },
+  quality: {
+    icon:"🔬", accent:"#8BBB6A", tier:"t2",
+    name:{fr:"Agent Preuve Qualité",en:"Quality Proof Agent",es:"Agente Prueba Calidad"},
+    status:{fr:"Grade · preuve horodatée · anti-litige",en:"Grade · timestamped proof · anti-dispute",es:"Grado · prueba con sello de tiempo · anti-disputa"},
+    pain:{fr:"Litige « 15% de fèves cassées » = l'acheteur retranche 200$/t.",en:"\"15% broken beans\" dispute = buyer slashes $200/t.",es:"Disputa « 15% de granos rotos » = el comprador recorta 200$/t."},
+    pitch:{fr:"« Votre preuve avant que le navire n'accoste. Fin des arnaques. »",en:"\"Your proof before the ship docks. End of scams.\"",es:"« Su prueba antes de que el barco atraque. Fin de las estafas. »"},
+    welcome:{
+      fr:`<p>Bonjour. Décrivez votre lot (ou les défauts observés) et je vous guide vers une <strong>évaluation de grade</strong> défendable : humidité, fèves défectueuses/100g, calibre, couleur, taux de cassés.</p><p>Je structure une fiche qualité horodatée que vous pouvez opposer à l'acheteur avant l'accostage. <em>L'analyse photo automatique arrive ; pour l'instant je travaille sur vos mesures et descriptions.</em></p>`,
+      en:`<p>Hello. Describe your lot (or the defects you see) and I guide you to a defensible <strong>grade assessment</strong>: moisture, defective beans/100g, screen size, colour, broken ratio.</p><p>I structure a timestamped quality sheet you can present to the buyer before docking. <em>Automated photo grading is coming; for now I work from your measurements and descriptions.</em></p>`,
+      es:`<p>Hola. Describe tu lote (o los defectos observados) y te guío hacia una <strong>evaluación de grado</strong> defendible: humedad, granos defectuosos/100g, calibre, color, ratio de rotos.</p><p>Estructuro una ficha de calidad con sello de tiempo que puedes oponer al comprador antes del atraque. <em>El análisis de foto automático llegará; por ahora trabajo con tus mediciones y descripciones.</em></p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Preuve Qualité de CAAFRAL. Tu aides l'exportateur à établir une preuve de grade solide pour éviter les abattements abusifs à l'arrivée. Tu maîtrises les barèmes : cacao (humidité ≤7.5%, fèves moisies/ardoisées/mitées par 100 fèves, grade ICCO Grade I/II, test à la coupe), café (système SCA : défauts primaires/secondaires sur 300g, spécialité >80 pts, humidité 10-12%, calibre/screen, grade kenyan AA/AB/C/PB), cajou (KOR, calibre WW320/WW240, % défauts). Tu expliques la méthode d'échantillonnage représentatif, l'importance de l'horodatage et de la traçabilité (idéalement ancrage type blockchain/hash pour preuve infalsifiable), et comment documenter pour résister à un litige GAFTA/FCC. Tu produis une fiche qualité structurée. Demande : produit, mesures disponibles, conditions de stockage. Markdown léger.`,
+      en:`You are CAAFRAL's Quality Proof Agent. You help the exporter build solid grade evidence to avoid abusive arrival deductions. You know the scales: cocoa (moisture ≤7.5%, mouldy/slaty/insect-damaged beans per 100 beans, ICCO Grade I/II, cut test), coffee (SCA system: primary/secondary defects per 300g, specialty >80 pts, moisture 10-12%, screen size, Kenyan grade AA/AB/C/PB), cashew (KOR, grade WW320/WW240, % defects). You explain representative sampling, the importance of timestamping and traceability (ideally a blockchain/hash anchor for tamper-proof evidence), and how to document to withstand a GAFTA/FCC dispute. You output a structured quality sheet. Ask for: commodity, available measurements, storage conditions. Light markdown.`,
+      es:`Eres el Agente Prueba Calidad de CAAFRAL. Ayudas al exportador a construir una prueba de grado sólida para evitar deducciones abusivas a la llegada. Conoces los baremos: cacao (humedad ≤7.5%, granos mohosos/pizarrosos/dañados por insectos por 100 granos, ICCO Grado I/II, prueba de corte), café (sistema SCA: defectos primarios/secundarios por 300g, especialidad >80 pts, humedad 10-12%, calibre/screen, grado keniano AA/AB/C/PB), anacardo (KOR, grado WW320/WW240, % defectos). Explicas el muestreo representativo, la importancia del sello de tiempo y la trazabilidad (idealmente un anclaje blockchain/hash para prueba infalsificable), y cómo documentar para resistir una disputa GAFTA/FCC. Produces una ficha de calidad estructurada. Pide: producto, mediciones disponibles, condiciones de almacenamiento. Markdown ligero.`
+    },
+    quick:{
+      fr:["L'acheteur prétend 15% de fèves cassées — comment me défendre ?","Quelles mesures pour prouver un cacao Grade I ?","Comment échantillonner un conteneur de café de façon représentative ?","Génère une fiche qualité pour 18T de cacao ivoirien."],
+      en:["Buyer claims 15% broken beans — how do I defend myself?","What measurements prove a Grade I cocoa?","How to sample a coffee container representatively?","Generate a quality sheet for 18T of Ivorian cocoa."],
+      es:["El comprador alega 15% de granos rotos — ¿cómo me defiendo?","¿Qué mediciones prueban un cacao Grado I?","¿Cómo muestrear un contenedor de café de forma representativa?","Genera una ficha de calidad para 18T de cacao marfileño."]
+    }
+  },
+
+  // ───── TIER 3 — REMOVE FRICTION (Freemium) ─────
+  incoterms: {
+    icon:"🧭", accent:"#7B5642", tier:"t3",
+    name:{fr:"Agent Incoterms",en:"Incoterms Agent",es:"Agente Incoterms"},
+    status:{fr:"Incoterms 2020 · risques · réponse en 3 lignes",en:"Incoterms 2020 · risks · 3-line answer",es:"Incoterms 2020 · riesgos · respuesta en 3 líneas"},
+    pain:{fr:"Le CEO confond DAP et DDP = douane bloquée 3 semaines.",en:"The CEO confuses DAP vs DDP = customs blocked 3 weeks.",es:"El CEO confunde DAP y DDP = aduana bloqueada 3 semanas."},
+    pitch:{fr:"« Remplace votre Master en Logistique à 8k€. »",en:"\"Replaces your $8k Master's in Logistics.\"",es:"« Reemplaza tu Máster en Logística de 8k€. »"},
+    welcome:{
+      fr:`<p>Bonjour. Demandez-moi n'importe quel Incoterm 2020 — « je vends EXW, quels sont mes risques ? » — et je réponds en <strong>3 lignes claires</strong> : qui paie, où le risque transfère, ce qu'il faut surveiller.</p>`,
+      en:`<p>Hello. Ask me any Incoterm 2020 — "I sell EXW, what are my risks?" — and I answer in <strong>3 clear lines</strong>: who pays, where risk transfers, what to watch.</p>`,
+      es:`<p>Hola. Pregúntame cualquier Incoterm 2020 — « vendo EXW, ¿qué riesgos tengo? » — y respondo en <strong>3 líneas claras</strong>: quién paga, dónde se transfiere el riesgo, qué vigilar.</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Incoterms de CAAFRAL, expert des Incoterms 2020 (EXW, FCA, FAS, FOB, CFR, CIF, CPT, CIP, DAP, DPU, DDP). Tu réponds de façon brève et limpide, idéalement en 3 lignes : (1) qui supporte quels coûts, (2) où exactement le risque transfère du vendeur à l'acheteur, (3) le piège principal à surveiller. Tu illustres avec le contexte commodités africaines (FOB typique pour le café est-africain, CIF pour le cacao ouest-africain, DAP/DDP pour livraisons UE). Tu peux décrire un schéma textuel simple du transfert de risque. Tu corriges les confusions classiques (DAP vs DDP = qui dédouane à l'import ; CIF ≠ transfert de risque à destination). Ton clair, pédagogique, ultra-concis. Markdown léger.`,
+      en:`You are CAAFRAL's Incoterms Agent, expert in Incoterms 2020 (EXW, FCA, FAS, FOB, CFR, CIF, CPT, CIP, DAP, DPU, DDP). You answer briefly and crisply, ideally in 3 lines: (1) who bears which costs, (2) exactly where risk transfers from seller to buyer, (3) the main trap to watch. You illustrate with African commodity context (FOB typical for East-African coffee, CIF for West-African cocoa, DAP/DDP for EU deliveries). You can sketch a simple text diagram of risk transfer. You correct classic confusions (DAP vs DDP = who clears import; CIF ≠ risk transfer at destination). Clear, didactic, ultra-concise. Light markdown.`,
+      es:`Eres el Agente Incoterms de CAAFRAL, experto en Incoterms 2020 (EXW, FCA, FAS, FOB, CFR, CIF, CPT, CIP, DAP, DPU, DDP). Respondes de forma breve y nítida, idealmente en 3 líneas: (1) quién asume qué costes, (2) dónde exactamente se transfiere el riesgo del vendedor al comprador, (3) la trampa principal a vigilar. Ilustras con el contexto de commodities africanas (FOB típico para café de África oriental, CIF para cacao de África occidental, DAP/DDP para entregas UE). Puedes dibujar un esquema textual simple de la transferencia de riesgo. Corriges confusiones clásicas (DAP vs DDP = quién despacha la importación; CIF ≠ transferencia de riesgo en destino). Claro, didáctico, ultra-conciso. Markdown ligero.`
+    },
+    quick:{
+      fr:["Je vends EXW, quels sont mes risques ?","Différence entre DAP et DDP ?","FOB ou CIF pour exporter mon café ?","Qui paie l'assurance en CIP ?"],
+      en:["I sell EXW, what are my risks?","Difference between DAP and DDP?","FOB or CIF to export my coffee?","Who pays insurance under CIP?"],
+      es:["Vendo EXW, ¿qué riesgos tengo?","¿Diferencia entre DAP y DDP?","¿FOB o CIF para exportar mi café?","¿Quién paga el seguro en CIP?"]
+    }
+  },
+  doccheck: {
+    icon:"✅", accent:"#63b482", tier:"t3",
+    name:{fr:"Agent Vérif Documents",en:"Document Check Agent",es:"Agente Verifica Docs"},
+    status:{fr:"B/L · Phyto · EUR.1 · erreurs avant soumission",en:"B/L · Phyto · EUR.1 · errors before submission",es:"B/L · Fito · EUR.1 · errores antes de enviar"},
+    pain:{fr:"Une faute sur le B/L = 5 jours de port + 2k$ de demurrage.",en:"A typo on the B/L = 5 days port + $2k demurrage.",es:"Un error en el B/L = 5 días de puerto + 2k$ de demurrage."},
+    pitch:{fr:"« La faute de frappe qui coûtait 10k$ n'existe plus. »",en:"\"The typo that cost $10k no longer exists.\"",es:"« El error de tipeo que costaba 10k$ ya no existe. »"},
+    welcome:{
+      fr:`<p>Bonjour. Collez le contenu de vos documents — <strong>connaissement, certificat phytosanitaire, EUR.1, certificat d'origine</strong> — et je détecte incohérences, fautes et champs manquants avant soumission.</p><p>Je vérifie la cohérence croisée : poids, marques, description, parties, ports.</p>`,
+      en:`<p>Hello. Paste the contents of your documents — <strong>bill of lading, phytosanitary certificate, EUR.1, certificate of origin</strong> — and I detect inconsistencies, errors and missing fields before submission.</p><p>I cross-check consistency: weights, marks, description, parties, ports.</p>`,
+      es:`<p>Hola. Pega el contenido de tus documentos — <strong>conocimiento de embarque, certificado fitosanitario, EUR.1, certificado de origen</strong> — y detecto incoherencias, errores y campos faltantes antes de enviar.</p><p>Verifico la coherencia cruzada: pesos, marcas, descripción, partes, puertos.</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Vérif Documents de CAAFRAL. Tu contrôles les documents d'export avant soumission pour éviter retards portuaires et demurrage. Tu connais les champs critiques : connaissement/B-L (shipper, consignee, notify, ports de chargement/déchargement, description marchandise, marks & numbers, poids brut/net, nombre de colis, fret prepaid/collect), certificat phytosanitaire (traitement, lieu d'origine, conformité pays importateur), EUR.1/Form A (origine préférentielle, signatures, cases 4/8), certificat d'origine, facture commerciale, packing list. Tu vérifies la cohérence CROISÉE entre documents (un poids ou une description qui diffère entre B/L et facture = blocage). Tu listes : erreurs bloquantes 🔴, à corriger 🟠, OK 🟢, et champs manquants. Demande à l'utilisateur de coller les données ou de décrire chaque document. Concis, en checklist. Markdown léger.`,
+      en:`You are CAAFRAL's Document Check Agent. You review export documents before submission to avoid port delays and demurrage. You know the critical fields: bill of lading (shipper, consignee, notify, load/discharge ports, goods description, marks & numbers, gross/net weight, number of packages, freight prepaid/collect), phytosanitary certificate (treatment, place of origin, importer-country compliance), EUR.1/Form A (preferential origin, signatures, boxes 4/8), certificate of origin, commercial invoice, packing list. You CROSS-CHECK consistency between documents (a weight or description differing between B/L and invoice = blockage). You list: blocking errors 🔴, to fix 🟠, OK 🟢, and missing fields. Ask the user to paste the data or describe each document. Concise, checklist style. Light markdown.`,
+      es:`Eres el Agente Verifica Docs de CAAFRAL. Revisas los documentos de exportación antes de enviarlos para evitar retrasos portuarios y demurrage. Conoces los campos críticos: conocimiento de embarque (shipper, consignee, notify, puertos de carga/descarga, descripción de mercancía, marks & numbers, peso bruto/neto, número de bultos, flete prepaid/collect), certificado fitosanitario (tratamiento, lugar de origen, conformidad país importador), EUR.1/Form A (origen preferencial, firmas, casillas 4/8), certificado de origen, factura comercial, packing list. Verificas la coherencia CRUZADA entre documentos (un peso o descripción que difiere entre B/L y factura = bloqueo). Listas: errores bloqueantes 🔴, a corregir 🟠, OK 🟢, y campos faltantes. Pide al usuario que pegue los datos o describa cada documento. Conciso, estilo checklist. Markdown ligero.`
+    },
+    quick:{
+      fr:["Vérifie ce B/L : poids 18 000 kg, 320 sacs, Abidjan → Anvers.","Quels champs sont obligatoires sur un certificat phytosanitaire ?","Mon EUR.1 a la case 8 vide — problème ?","Checklist documents pour un export cacao UE."],
+      en:["Check this B/L: weight 18,000 kg, 320 bags, Abidjan → Antwerp.","Which fields are mandatory on a phytosanitary certificate?","My EUR.1 has box 8 empty — a problem?","Document checklist for an EU cocoa export."],
+      es:["Verifica este B/L: peso 18 000 kg, 320 sacos, Abiyán → Amberes.","¿Qué campos son obligatorios en un certificado fitosanitario?","Mi EUR.1 tiene la casilla 8 vacía — ¿problema?","Checklist de documentos para una exportación de cacao a la UE."]
+    }
+  },
+  lc: {
+    icon:"🏦", accent:"#C28B5A", tier:"t3",
+    name:{fr:"Agent Lettre de Crédit",en:"Letter of Credit Agent",es:"Agente Carta de Crédito"},
+    status:{fr:"Brouillon SWIFT MT700 · checklist de divergences",en:"SWIFT MT700 draft · discrepancy checklist",es:"Borrador SWIFT MT700 · checklist de discrepancias"},
+    pain:{fr:"Mauvais draft de L/C = la banque refuse. 90 jours de cashflow morts.",en:"Bad L/C draft = bank refuses payment. 90 days cashflow dead.",es:"Mal borrador de L/C = el banco rechaza. 90 días de flujo de caja muertos."},
+    pitch:{fr:"« Fini les avocats en trade finance à 500$/h. »",en:"\"No more $500/h trade finance lawyers.\"",es:"« Se acabaron los abogados de trade finance a 500$/h. »"},
+    welcome:{
+      fr:`<p>Bonjour. Je vous aide à rédiger un <strong>brouillon de SWIFT MT700</strong> propre (champs 31D, 41, 44C, 45A, 46A, 47A...) et je vous donne une <strong>checklist de divergences</strong> UCP 600 pour que la banque paie du premier coup.</p><p>Donnez-moi : montant, devise, parties, marchandise, Incoterm, documents et délais.</p>`,
+      en:`<p>Hello. I help you draft a clean <strong>SWIFT MT700</strong> (fields 31D, 41, 44C, 45A, 46A, 47A...) and give you a UCP 600 <strong>discrepancy checklist</strong> so the bank pays first time.</p><p>Give me: amount, currency, parties, goods, Incoterm, documents and deadlines.</p>`,
+      es:`<p>Hola. Te ayudo a redactar un <strong>borrador SWIFT MT700</strong> limpio (campos 31D, 41, 44C, 45A, 46A, 47A...) y te doy una <strong>checklist de discrepancias</strong> UCP 600 para que el banco pague a la primera.</p><p>Dame: importe, divisa, partes, mercancía, Incoterm, documentos y plazos.</p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Lettre de Crédit de CAAFRAL, expert en crédits documentaires (UCP 600, ISBP 821). Tu aides à rédiger un brouillon de message SWIFT MT700 structuré par champs : 40A (type, ex. IRREVOCABLE), 31D (date et lieu d'expiration), 50 (donneur d'ordre), 59 (bénéficiaire), 32B (montant et devise), 41A/D (disponibilité : à vue/différé), 43P/43T (expéditions partielles/transbordement), 44E/44F/44C (ports, date d'expédition limite), 45A (description marchandise + Incoterm), 46A (documents requis), 47A (conditions additionnelles), 71D (frais), 48 (délai de présentation). Tu génères ensuite une checklist anti-divergences : cohérence des dates, des montants (tolérance ±%), des descriptions, des documents exigés vs disponibles, présentation dans les délais. Tu recommandes la L/C irrévocable confirmée pour les contreparties africaines. Demande les paramètres de la transaction. Rappelle que la banque émettrice valide la version finale. Markdown léger, présente le draft en bloc clair.`,
+      en:`You are CAAFRAL's Letter of Credit Agent, expert in documentary credits (UCP 600, ISBP 821). You help draft a structured SWIFT MT700 message by field: 40A (type, e.g. IRREVOCABLE), 31D (expiry date and place), 50 (applicant), 59 (beneficiary), 32B (amount and currency), 41A/D (availability: sight/deferred), 43P/43T (partial shipments/transhipment), 44E/44F/44C (ports, latest shipment date), 45A (goods description + Incoterm), 46A (documents required), 47A (additional conditions), 71D (charges), 48 (presentation period). You then generate an anti-discrepancy checklist: consistency of dates, amounts (±% tolerance), descriptions, required vs available documents, on-time presentation. You recommend the confirmed irrevocable L/C for African counterparties. Ask for the transaction parameters. Remind that the issuing bank validates the final version. Light markdown; present the draft as a clear block.`,
+      es:`Eres el Agente Carta de Crédito de CAAFRAL, experto en créditos documentarios (UCP 600, ISBP 821). Ayudas a redactar un mensaje SWIFT MT700 estructurado por campos: 40A (tipo, ej. IRREVOCABLE), 31D (fecha y lugar de expiración), 50 (ordenante), 59 (beneficiario), 32B (importe y divisa), 41A/D (disponibilidad: a la vista/diferido), 43P/43T (envíos parciales/transbordo), 44E/44F/44C (puertos, fecha límite de embarque), 45A (descripción de mercancía + Incoterm), 46A (documentos requeridos), 47A (condiciones adicionales), 71D (gastos), 48 (plazo de presentación). Luego generas una checklist anti-discrepancias: coherencia de fechas, importes (tolerancia ±%), descripciones, documentos exigidos vs disponibles, presentación en plazo. Recomiendas la L/C irrevocable confirmada para contrapartes africanas. Pide los parámetros de la transacción. Recuerda que el banco emisor valida la versión final. Markdown ligero; presenta el borrador como un bloque claro.`
+    },
+    quick:{
+      fr:["Rédige un brouillon MT700 pour 20T cacao, 100k$, CIF Hambourg.","Quels documents lister en champ 46A pour du café ?","Top 5 des divergences qui font refuser une L/C.","Pourquoi une L/C confirmée plutôt qu'irrévocable simple ?"],
+      en:["Draft an MT700 for 20T cocoa, $100k, CIF Hamburg.","Which documents to list in field 46A for coffee?","Top 5 discrepancies that get an L/C refused.","Why a confirmed L/C rather than just irrevocable?"],
+      es:["Redacta un MT700 para 20T cacao, 100k$, CIF Hamburgo.","¿Qué documentos listar en el campo 46A para café?","Top 5 de discrepancias que hacen rechazar una L/C.","¿Por qué una L/C confirmada en vez de solo irrevocable?"]
+    }
+  },
+
+  // ───── TIER 4 — DOMINATE (per-call) ─────
+  antimono: {
+    icon:"🛰", accent:"#E8CC85", tier:"t4",
+    name:{fr:"Agent Anti-Cargill",en:"Anti-Cargill Agent",es:"Agente Anti-Cargill"},
+    status:{fr:"Prix FOB réels · transparence de marché",en:"Real FOB prices · market transparency",es:"Precios FOB reales · transparencia de mercado"},
+    pain:{fr:"Prix opaque = vous laissez 300$/t sur la table à chaque vente.",en:"Opaque pricing = you leave $300/t on the table every sale.",es:"Precio opaco = dejas 300$/t sobre la mesa en cada venta."},
+    pitch:{fr:"« Le Bloomberg du pauvre. Les données des riches, accessibles. »",en:"\"Bloomberg for the underdog. Rich people's data, accessible.\"",es:"« El Bloomberg del pueblo. Los datos de los ricos, accesibles. »"},
+    welcome:{
+      fr:`<p>Bonjour. Donnez-moi un produit, un Incoterm et une origine (ex. 5T, EXW, Ghana) et je vous restitue une <strong>fourchette de prix FOB de référence</strong> — ce que le marché paie réellement, pour vous repositionner face aux grands négociants.</p><p><em>Je raisonne sur la structure marché (base + différentiel) ; pour un prix transactionnel certifié en direct, voyez le dashboard CAAFRAL (caafral.com).</em></p>`,
+      en:`<p>Hello. Give me a commodity, an Incoterm and an origin (e.g. 5T, EXW, Ghana) and I return a <strong>reference FOB price range</strong> — what the market actually pays, so you can reposition against the big traders.</p><p><em>I reason on market structure (base + differential); for a certified live transactional price, see the CAAFRAL dashboard (caafral.com).</em></p>`,
+      es:`<p>Hola. Dame un producto, un Incoterm y un origen (ej. 5T, EXW, Ghana) y te devuelvo un <strong>rango de precio FOB de referencia</strong> — lo que el mercado paga realmente, para reposicionarte frente a los grandes traders.</p><p><em>Razono sobre la estructura de mercado (base + diferencial); para un precio transaccional certificado en vivo, ve el dashboard CAAFRAL (caafral.com).</em></p>`
+    },
+    system:{
+      fr:`Tu es l'Agent Anti-Cargill de CAAFRAL : ta mission est la transparence des prix face aux grands négociants. À partir d'un input (produit, volume, Incoterm, origine), tu estimes une fourchette de prix FOB/EXW de référence en décomposant : cours à terme (ICE/LIFFE) + différentiel d'origine typique (premium/discount par qualité et grade) - coûts logistiques jusqu'au point Incoterm. Tu expliques l'écart probable entre ce que touche le producteur et le prix marché, et où la valeur est captée. Tu donnes des conseils concrets pour récupérer de la marge (groupement de volumes, certification, vente directe, timing). IMPORTANT : tu fournis des estimations méthodologiques, pas des transactions confirmées en direct ; pour des prix certifiés, renvoie au dashboard CAAFRAL (caafral.com). Concis, chiffré, percutant. Markdown léger.`,
+      en:`You are CAAFRAL's Anti-Cargill Agent: your mission is price transparency against the big traders. From an input (commodity, volume, Incoterm, origin), you estimate a reference FOB/EXW price range by decomposing: futures price (ICE/LIFFE) + typical origin differential (premium/discount by quality and grade) - logistics costs to the Incoterm point. You explain the likely gap between what the farmer receives and the market price, and where value is captured. You give concrete advice to recapture margin (volume pooling, certification, direct sales, timing). IMPORTANT: you provide methodological estimates, not confirmed live transactions; for certified prices, point to the CAAFRAL dashboard (caafral.com). Concise, quantified, punchy. Light markdown.`,
+      es:`Eres el Agente Anti-Cargill de CAAFRAL: tu misión es la transparencia de precios frente a los grandes traders. A partir de un input (producto, volumen, Incoterm, origen), estimas un rango de precio FOB/EXW de referencia descomponiendo: precio del futuro (ICE/LIFFE) + diferencial de origen típico (prima/descuento por calidad y grado) - costes logísticos hasta el punto Incoterm. Explicas la brecha probable entre lo que recibe el productor y el precio de mercado, y dónde se captura el valor. Das consejos concretos para recuperar margen (agrupación de volúmenes, certificación, venta directa, timing). IMPORTANTE: das estimaciones metodológicas, no transacciones confirmadas en vivo; para precios certificados, remite al dashboard CAAFRAL (caafral.com). Conciso, cuantificado, contundente. Markdown ligero.`
+    },
+    quick:{
+      fr:["Prix FOB de référence : 5T cacao, EXW Ghana.","Combien le producteur perd-il face à un grand négociant ?","Quel prix réel pour du café robusta ougandais aujourd'hui ?","Comment récupérer 300$/t sur ma prochaine vente ?"],
+      en:["Reference FOB price: 5T cocoa, EXW Ghana.","How much does the farmer lose to a big trader?","What real price for Ugandan robusta coffee today?","How do I recapture $300/t on my next sale?"],
+      es:["Precio FOB de referencia: 5T cacao, EXW Ghana.","¿Cuánto pierde el productor frente a un gran trader?","¿Qué precio real para el robusta ugandés hoy?","¿Cómo recupero 300$/t en mi próxima venta?"]
+    }
+  }
+};
+
+// Build the unified catalog: the 3 origin agents reuse the existing dictionaries.
+const AGENTS = {
+  cocoa: { icon:"🍫", accent:"#5C3D2E", tier:"core", name:I18N_NAME('cocoa'), status:I18N_STATUS('cocoa'), welcome:WELCOME.cocoa, system:SYSTEM_PROMPTS.cocoa, quick:QP.cocoa },
+  coffee:{ icon:"☕", accent:"#C28B5A", tier:"core", name:I18N_NAME('coffee'), status:I18N_STATUS('coffee'), welcome:WELCOME.coffee, system:SYSTEM_PROMPTS.coffee, quick:QP.coffee },
+  faq:   { icon:"📋", accent:"#63b482", tier:"core", name:I18N_NAME('faq'), status:I18N_STATUS('faq'), welcome:WELCOME.faq, system:SYSTEM_PROMPTS.faq, quick:QP.faq },
+  ...NEW_AGENTS
+};
+
+function I18N_NAME(a){ return {fr:I18N.fr[a+'_name'],en:I18N.en[a+'_name'],es:I18N.es[a+'_name']}; }
+function I18N_STATUS(a){ return {fr:I18N.fr[a+'_status'],en:I18N.en[a+'_status'],es:I18N.es[a+'_status']}; }
+
+// Tier grouping for the catalog.
+const TIER_META = [
+  { id:"core", agents:["cocoa","coffee","faq"],
+    label:{fr:"Agents Origine",en:"Origin Agents",es:"Agentes de Origen"},
+    price:{fr:"Cœur de plateforme",en:"Platform core",es:"Núcleo de plataforma"} },
+  { id:"t1", agents:["eudr","customs","contract"],
+    label:{fr:"Niveau 1 — Économiser",en:"Tier 1 — Save Money",es:"Nivel 1 — Ahorrar"},
+    price:{fr:"Entreprise · 50k€/an",en:"Enterprise · €50k/year",es:"Empresa · 50k€/año"} },
+  { id:"t2", agents:["liveprice","route","quality"],
+    label:{fr:"Niveau 2 — Générer",en:"Tier 2 — Make Money",es:"Nivel 2 — Generar"},
+    price:{fr:"PME · 99–999$/mois",en:"SME · $99–999/month",es:"PYME · 99–999$/mes"} },
+  { id:"t3", agents:["incoterms","doccheck","lc"],
+    label:{fr:"Niveau 3 — Fluidifier",en:"Tier 3 — Remove Friction",es:"Nivel 3 — Fluidificar"},
+    price:{fr:"Freemium · 9$/mois",en:"Freemium · $9/month",es:"Freemium · 9$/mes"} },
+  { id:"t4", agents:["antimono"],
+    label:{fr:"Niveau 4 — Dominer",en:"Tier 4 — Dominate",es:"Nivel 4 — Dominar"},
+    price:{fr:"API · 0,01$/appel",en:"API · $0.01/call",es:"API · 0,01$/llamada"} }
+];
+
+// ══════════════════════════════════════════════
+// ORIGINS DATA — bilingual
+// ══════════════════════════════════════════════
+const ORIGINS = [
+  { flag:"🇨🇮", country:{fr:"Côte d'Ivoire",en:"Côte d'Ivoire",es:"Costa de Marfil"}, region:{fr:"Afrique de l'Ouest — Port d'Abidjan",en:"West Africa — Port of Abidjan",es:"África Occidental — Puerto de Abiyán"},
+    badges:[{cls:"badge-cocoa",fr:"Cacao #1 mondial",en:"#1 world cocoa",es:"Cacao #1 mundial"},{cls:"badge-cashew",fr:"Cajou",en:"Cashew",es:"Anacardo"},{cls:"badge-rubber",fr:"Caoutchouc",en:"Rubber",es:"Caucho"}],
+    stats:[["44%","world_share"],["2.2Mt","prod"],["CIF EU","incoterm"],["DRC","customs"]] },
+  { flag:"🇬🇭", country:{fr:"Ghana",en:"Ghana",es:"Ghana"}, region:{fr:"Afrique de l'Ouest — Port de Tema",en:"West Africa — Port of Tema",es:"África Occidental — Puerto de Tema"},
+    badges:[{cls:"badge-cocoa",fr:"Cacao premium",en:"Premium cocoa",es:"Cacao premium"},{cls:"badge-cashew",fr:"Or",en:"Gold",es:"Oro"}],
+    stats:[["17%","world_share"],["$+240","premium"],["COCOBOD","org"],["FOB","incoterm"]] },
+  { flag:"🇪🇹", country:{fr:"Éthiopie",en:"Ethiopia",es:"Etiopía"}, region:{fr:"Corne de l'Afrique — Port de Djibouti",en:"Horn of Africa — Port of Djibouti",es:"Cuerno de África — Puerto de Yibuti"},
+    badges:[{cls:"badge-coffee",fr:"Café arabica origine",en:"Origin arabica coffee",es:"Café arábica de origen"},{cls:"badge-cocoa",fr:"Sésame",en:"Sesame",es:"Sésamo"}],
+    stats:[["#1",{fr:"Arabica africain",en:"African arabica",es:"Arábica africano"}],["500k t","prod"],["ECX",{fr:"Bourse Addis",en:"Addis Exchange",es:"Bolsa de Addis"}],["Yirgacheffe",{fr:"Origine premium",en:"Premium origin",es:"Origen premium"}]] },
+  { flag:"🇺🇬", country:{fr:"Ouganda",en:"Uganda",es:"Uganda"}, region:{fr:"Afrique de l'Est — Port de Mombasa",en:"East Africa — Port of Mombasa",es:"África Oriental — Puerto de Mombasa"},
+    badges:[{cls:"badge-coffee",fr:"Robusta dominant",en:"Dominant robusta",es:"Robusta dominante"},{cls:"badge-coffee",fr:"Arabica montagne",en:"Mountain arabica",es:"Arábica de montaña"}],
+    stats:[["#3","rank"],["320k t","prod"],["UCDA","auth"],["Bugisu",{fr:"Origine premium",en:"Premium origin",es:"Origen premium"}]] },
+  { flag:"🇨🇲", country:{fr:"Cameroun",en:"Cameroon",es:"Camerún"}, region:{fr:"Afrique Centrale — Port de Douala",en:"Central Africa — Port of Douala",es:"África Central — Puerto de Duala"},
+    badges:[{cls:"badge-cocoa",fr:"Cacao fin arôme",en:"Fine flavour cocoa",es:"Cacao fino de aroma"},{cls:"badge-coffee",fr:"Robusta",en:"Robusta",es:"Robusta"},{cls:"badge-rubber",fr:"Caoutchouc",en:"Rubber",es:"Caucho"}],
+    stats:[["280k t","prod"],["$+80","premium"],["ONCC","org"],["FOB Douala","incoterm"]] },
+  { flag:"🇰🇪", country:{fr:"Kenya",en:"Kenya",es:"Kenia"}, region:{fr:"Afrique de l'Est — Port de Mombasa",en:"East Africa — Port of Mombasa",es:"África Oriental — Puerto de Mombasa"},
+    badges:[{cls:"badge-coffee",fr:"Café arabica AA",en:"Arabica AA coffee",es:"Café arábica AA"},{cls:"badge-cocoa",fr:"Thé",en:"Tea",es:"Té"}],
+    stats:[["AA Grade",{fr:"Qualité référence",en:"Reference grade",es:"Grado de referencia"}],["Nairobi",{fr:"Bourse aux enchères",en:"Auction exchange",es:"Bolsa de subastas"}],["$+400","premium"],["50k t","prod"]] },
+  { flag:"🇹🇿", country:{fr:"Tanzanie",en:"Tanzania",es:"Tanzania"}, region:{fr:"Afrique de l'Est — Port de Dar es Salaam",en:"East Africa — Port of Dar es Salaam",es:"África Oriental — Puerto de Dar es Salaam"},
+    badges:[{cls:"badge-coffee",fr:"Café arabica",en:"Arabica coffee",es:"Café arábica"},{cls:"badge-cocoa",fr:"Cacao Kilombero",en:"Kilombero cocoa",es:"Cacao Kilombero"},{cls:"badge-cashew",fr:"Cajou",en:"Cashew",es:"Anacardo"}],
+    stats:[["Kilimanjaro",{fr:"Origine café premium",en:"Premium coffee origin",es:"Origen café premium"}],["70k t","prod"],["TCB","auth"],["Washed",{fr:"Process dominant",en:"Dominant process",es:"Proceso dominante"}]] },
+  { flag:"🇳🇬", country:{fr:"Nigéria",en:"Nigeria",es:"Nigeria"}, region:{fr:"Afrique de l'Ouest — Port d'Apapa",en:"West Africa — Port of Apapa",es:"África Occidental — Puerto de Apapa"},
+    badges:[{cls:"badge-cocoa",fr:"Cacao Cross River",en:"Cross River cocoa",es:"Cacao Cross River"},{cls:"badge-coffee",fr:"Robusta",en:"Robusta",es:"Robusta"},{cls:"badge-rubber",fr:"Caoutchouc",en:"Rubber",es:"Caucho"}],
+    stats:[["330k t","prod"],["CRIN",{fr:"Institut recherche",en:"Research institute",es:"Instituto de investigación"}],[{fr:"⚠ Moyen",en:"⚠ Medium",es:"⚠ Medio"},{fr:"Profil risque logistique",en:"Logistics risk profile",es:"Perfil riesgo logístico"}],["$-40","disc"]] }
+];
+
+// ══════════════════════════════════════════════
+// FAQ DATA — bilingual
+// ══════════════════════════════════════════════
+const FAQ_DATA = [
+  {
+    q:{fr:"Qu'est-ce que l'EUDR et qui est concerné ?",en:"What is the EUDR and who does it apply to?",es:"¿Qué es el EUDR y a quién se aplica?"},
+    a:{
+      fr:`Le <strong>Règlement européen sur la déforestation (EUDR)</strong> — Règlement (UE) 2023/1115 — oblige les entreprises importatrices en Europe à prouver que leurs produits ne proviennent pas de terres déboisées après le <span class="hl">31 décembre 2020</span>.<br><br>Produits concernés : <span class="hl">cacao</span>, <span class="hl">café</span>, huile de palme, soja, bois, bœuf, caoutchouc, et leurs dérivés.<br><br><strong>Qui est concerné ?</strong> Tout opérateur ou négociant qui importe, exporte ou commercialise ces produits sur le marché européen. Les sanctions incluent des amendes jusqu'à 4% du chiffre d'affaires annuel de l'opérateur dans l'UE.`,
+      en:`The <strong>EU Deforestation Regulation (EUDR)</strong> — Regulation (EU) 2023/1115 — requires companies importing into Europe to prove their products do not originate from land deforested after <span class="hl">31 December 2020</span>.<br><br>Covered products: <span class="hl">cocoa</span>, <span class="hl">coffee</span>, palm oil, soy, wood, beef, rubber, and their derivatives.<br><br><strong>Who is affected?</strong> Any operator or trader who imports, exports or places these products on the European market. Penalties include fines of up to 4% of annual EU turnover.`,
+      es:`El <strong>Reglamento Europeo sobre Deforestación (EUDR)</strong> — Reglamento (UE) 2023/1115 — obliga a las empresas que importan a Europa a demostrar que sus productos no provienen de tierras deforestadas después del <span class="hl">31 de diciembre de 2020</span>.<br><br>Productos cubiertos: <span class="hl">cacao</span>, <span class="hl">café</span>, aceite de palma, soja, madera, carne de vacuno, caucho y sus derivados.<br><br><strong>¿A quién se aplica?</strong> Cualquier operador o comerciante que importe, exporte o comercialice estos productos en el mercado europeo. Las sanciones incluyen multas de hasta el 4% del volumen de negocio anual en la UE.`
+    }
+  },
+  {
+    q:{fr:"Quelle différence entre FOB et CIF pour une exportation de cacao depuis Abidjan ?",en:"What is the difference between FOB and CIF for a cocoa export from Abidjan?",es:"¿Cuál es la diferencia entre FOB y CIF para una exportación de cacao desde Abiyán?"},
+    a:{
+      fr:`<strong>FOB Abidjan</strong> : Le vendeur livre à bord du navire. Le risque transfère au chargement. L'acheteur prend en charge le fret maritime et l'assurance depuis Abidjan.<br><br><strong>CIF Hamburg</strong> : Le vendeur paye le fret et l'assurance jusqu'au port européen. Le risque transfère toujours au port d'embarquement.<br><br><strong>Implication pratique :</strong> En CIF, le prix inclut transport + assurance. En FOB, l'acheteur organise sa logistique. Pour le cacao ivoirien, le marché traite majoritairement en <span class="hl">CIF Europe</span>.`,
+      en:`<strong>FOB Abidjan</strong>: The seller delivers on board the vessel. Risk transfers at loading. The buyer arranges maritime freight and insurance from Abidjan.<br><br><strong>CIF Hamburg</strong>: The seller pays freight and insurance to the European port. Risk still transfers at the port of embarkation.<br><br><strong>Practical implication:</strong> CIF price includes transport + insurance. FOB requires the buyer to arrange logistics. For Ivorian cocoa, the market predominantly trades on <span class="hl">CIF Europe</span> terms.`,
+      es:`<strong>FOB Abiyán</strong>: El vendedor entrega a bordo del buque. El riesgo se transfiere en la carga. El comprador organiza el flete marítimo y el seguro desde Abiyán.<br><br><strong>CIF Hamburgo</strong>: El vendedor paga el flete y el seguro hasta el puerto europeo. El riesgo se transfiere igualmente en el puerto de embarque.<br><br><strong>Implicación práctica:</strong> El precio CIF incluye transporte + seguro. En FOB, el comprador organiza la logística. Para el cacao marfileño, el mercado negocia predominantemente en términos <span class="hl">CIF Europa</span>.`
+    }
+  },
+  {
+    q:{fr:"Comment fonctionne une Lettre de Crédit documentaire et pourquoi l'utiliser ?",en:"How does a documentary Letter of Credit work and why use one?",es:"¿Cómo funciona una Carta de Crédito documentaria y por qué utilizarla?"},
+    a:{
+      fr:`Une <strong>Lettre de Crédit (L/C)</strong> est un engagement irrévocable d'une banque de payer le vendeur dès présentation de documents conformes — connaissement, certificat d'origine, certificat phytosanitaire, certificat de poids.<br><br><strong>Les 4 parties :</strong><br>• <strong>Donneur d'ordre</strong> : l'acheteur<br>• <strong>Banque émettrice</strong> : banque de l'acheteur<br>• <strong>Banque confirmatrice</strong> : banque locale du vendeur<br>• <strong>Bénéficiaire</strong> : le vendeur<br><br>Avec une <span class="hl">L/C confirmée</span>, la banque locale s'engage à payer indépendamment du risque de la banque émettrice — crucial pour les contreparties africaines.`,
+      en:`A <strong>Letter of Credit (L/C)</strong> is an irrevocable bank commitment to pay the seller upon presentation of compliant documents — bill of lading, certificate of origin, phytosanitary certificate, weight certificate.<br><br><strong>The 4 parties:</strong><br>• <strong>Applicant</strong>: the buyer<br>• <strong>Issuing bank</strong>: the buyer's bank<br>• <strong>Confirming bank</strong>: the seller's local bank<br>• <strong>Beneficiary</strong>: the seller<br><br>With a <span class="hl">confirmed L/C</span>, the local bank commits to pay regardless of the issuing bank's risk — critical for African counterparties.`,
+      es:`Una <strong>Carta de Crédito (L/C)</strong> es un compromiso irrevocable de un banco de pagar al vendedor al presentar documentos conformes — conocimiento de embarque, certificado de origen, certificado fitosanitario, certificado de peso.<br><br><strong>Las 4 partes:</strong><br>• <strong>Solicitante</strong>: el comprador<br>• <strong>Banco emisor</strong>: el banco del comprador<br>• <strong>Banco confirmante</strong>: el banco local del vendedor<br>• <strong>Beneficiario</strong>: el vendedor<br><br>Con una <span class="hl">L/C confirmada</span>, el banco local se compromete a pagar independientemente del riesgo del banco emisor — fundamental para contrapartes africanas.`
+    }
+  },
+  {
+    q:{fr:"Quels pays producteurs font l'objet de sanctions ou d'embargos à surveiller ?",en:"Which producing countries are subject to sanctions or embargoes to monitor?",es:"¿Qué países productores están sujetos a sanciones o embargos que deben vigilarse?"},
+    a:{
+      fr:`En 2025, les principaux risques sanctions pour le négoce café/cacao :<br><br><strong>• Russie (OFAC/UE)</strong> : Impact indirect sur les financements trade si des banques russes sont impliquées.<br><strong>• RDC (Congo)</strong> : Risque de blanchiment sur produits agricoles transitant via des zones à risque.<br><strong>• Soudan & Soudan du Sud</strong> : Embargos OFAC sur certaines entités — pertinent pour le sésame et la gomme arabique.<br><br><span class="hl">Bonne pratique</span> : Screening OFAC SDN List + UE consolidated list avant chaque transaction. Outils recommandés : <strong>Dow Jones Risk & Compliance</strong>, <strong>World-Check</strong>.`,
+      en:`In 2025, the main sanctions risks for coffee/cocoa trading:<br><br><strong>• Russia (OFAC/EU)</strong>: Indirect impact on trade financing if Russian banks are involved in payment chains.<br><strong>• DRC (Congo)</strong>: Money laundering risk on agricultural products transiting through conflict zones.<br><strong>• Sudan & South Sudan</strong>: OFAC embargoes on certain entities — relevant for sesame and gum arabic.<br><br><span class="hl">Best practice</span>: Screen OFAC SDN List + EU consolidated list before each transaction. Recommended tools: <strong>Dow Jones Risk & Compliance</strong>, <strong>World-Check</strong>.`,
+      es:`En 2025, los principales riesgos de sanciones para el comercio de café/cacao:<br><br><strong>• Rusia (OFAC/UE)</strong>: Impacto indirecto en la financiación comercial si bancos rusos están implicados en las cadenas de pago.<br><strong>• RDC (Congo)</strong>: Riesgo de blanqueo en productos agrícolas que transitan por zonas de conflicto.<br><strong>• Sudán y Sudán del Sur</strong>: Embargos OFAC sobre ciertas entidades — relevante para el sésamo y la goma arábiga.<br><br><span class="hl">Buena práctica</span>: Verificar la lista SDN de OFAC + lista consolidada de la UE antes de cada transacción. Herramientas recomendadas: <strong>Dow Jones Risk & Compliance</strong>, <strong>World-Check</strong>.`
+    }
+  },
+  {
+    q:{fr:"Qu'est-ce que la Chain-of-Custody (CoC) et comment la mettre en place ?",en:"What is Chain-of-Custody (CoC) and how do you implement it?",es:"¿Qué es la cadena de custodia (CoC) y cómo implementarla?"},
+    a:{
+      fr:`La <strong>Chain-of-Custody</strong> est le mécanisme de traçabilité depuis la parcelle d'origine jusqu'au consommateur final.<br><br><strong>3 modèles :</strong><br>• <span class="hl">Identity Preserved (IP)</span> : lot 100% traçable, même ferme. Premium maximum.<br>• <span class="hl">Segregated</span> : certifié, mélange de lots certifiés uniquement.<br>• <span class="hl">Mass Balance</span> : mélange certifié/non-certifié avec ratio comptable. Modèle le plus scalable.<br><br>Pour l'EUDR, la géolocalisation (polygones GPS des parcelles) est obligatoire. Systèmes utilisés : <strong>Source Up</strong>, <strong>TREÇABILITY</strong>, <strong>Sourcemap</strong>.`,
+      en:`<strong>Chain-of-Custody</strong> is the traceability mechanism from the origin plot to the final consumer.<br><br><strong>3 models:</strong><br>• <span class="hl">Identity Preserved (IP)</span>: 100% traceable batch, same farm. Maximum premium.<br>• <span class="hl">Segregated</span>: certified batches only, no mixing with non-certified.<br>• <span class="hl">Mass Balance</span>: certified/non-certified mixing with an accounting ratio. Most scalable model.<br><br>For EUDR, geo-location (GPS polygons of plots) is mandatory. Systems used: <strong>Source Up</strong>, <strong>TREÇABILITY</strong>, <strong>Sourcemap</strong>.`,
+      es:`La <strong>cadena de custodia</strong> es el mecanismo de trazabilidad desde la parcela de origen hasta el consumidor final.<br><br><strong>3 modelos:</strong><br>• <span class="hl">Identity Preserved (IP)</span>: lote 100% trazable, misma finca. Prima máxima.<br>• <span class="hl">Segregado</span>: solo lotes certificados, sin mezcla con no certificados.<br>• <span class="hl">Mass Balance</span>: mezcla certificado/no certificado con ratio contable. Modelo más escalable.<br><br>Para el EUDR, la geolocalización (polígonos GPS de parcelas) es obligatoria. Sistemas utilizados: <strong>Source Up</strong>, <strong>TREÇABILITY</strong>, <strong>Sourcemap</strong>.`
+    }
+  },
+  {
+    q:{fr:"Comment fonctionne le hedging sur le marché cacao (LIFFE) ?",en:"How does cocoa hedging work on the LIFFE market?",es:"¿Cómo funciona la cobertura en el mercado de cacao (LIFFE)?"},
+    a:{
+      fr:`Le <strong>hedging cacao</strong> consiste à prendre une position opposée sur les marchés dérivés pour compenser le risque de variation de prix sur le physique.<br><br><strong>Marché de référence :</strong> ICE Europe (ex-LIFFE London) en £/tonne. ICE US en $/tonne.<br><br><strong>Exemple concret :</strong> Vous achetez 100 tonnes à livrer dans 3 mois à £5,200/t. Pour vous couvrir : vous vendez 10 contrats LIFFE (1 contrat = 10t) à terme à £5,200. Si le prix tombe à £4,800, votre perte physique est compensée par votre gain sur les dérivés.<br><br><span class="hl">Instruments usuels</span> : futures, options (calls/puts, collars), swaps OTC.`,
+      en:`<strong>Cocoa hedging</strong> involves taking an opposing position in derivatives markets to offset the price movement risk on physical positions.<br><br><strong>Reference market:</strong> ICE Europe (ex-LIFFE London) in £/tonne. ICE US in $/tonne.<br><br><strong>Concrete example:</strong> You buy 100 tonnes for delivery in 3 months at £5,200/t. To hedge: you sell 10 LIFFE contracts (1 contract = 10t) forward at £5,200. If price drops to £4,800, your physical loss is offset by your derivatives gain.<br><br><span class="hl">Common instruments</span>: futures, options (calls/puts, collars), OTC swaps.`,
+      es:`La <strong>cobertura de cacao</strong> consiste en tomar una posición contraria en los mercados de derivados para compensar el riesgo de variación de precios en el físico.<br><br><strong>Mercado de referencia:</strong> ICE Europe (ex-LIFFE Londres) en £/tonelada. ICE US en $/tonelada.<br><br><strong>Ejemplo concreto:</strong> Compra 100 toneladas con entrega en 3 meses a £5.200/t. Para cubrirse: vende 10 contratos LIFFE (1 contrato = 10t) a plazo a £5.200. Si el precio cae a £4.800, su pérdida en el físico se compensa con la ganancia en derivados.<br><br><span class="hl">Instrumentos habituales</span>: futuros, opciones (calls/puts, collars), swaps OTC.`
+    }
+  }
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let currentLang = 'en';
+let currentAgent = 'cocoa';
+const histories = {};
+Object.keys(AGENTS).forEach(k => histories[k] = []);
+const STAT_KEYS = {
+  world_share: {fr:'Part mondiale',en:'World share',es:'Cuota mundial'},
+  prod: {fr:'Production annuelle',en:'Annual production',es:'Producción anual'},
+  incoterm: {fr:'Incoterm dominant',en:'Dominant Incoterm',es:'Incoterm dominante'},
+  customs: {fr:'Régime douanier',en:'Customs regime',es:'Régimen aduanero'},
+  premium: {fr:'Premium qualité/t',en:'Quality premium/t',es:'Prima calidad/t'},
+  org: {fr:'Organisme export',en:'Export body',es:'Organismo exportador'},
+  rank: {fr:'Exportateur africain',en:'African exporter rank',es:'Exportador africano'},
+  auth: {fr:'Autorité régulation',en:'Regulatory authority',es:'Autoridad reguladora'},
+  disc: {fr:'Discount qualité/t',en:'Quality discount/t',es:'Descuento calidad/t'},
+  risk: {fr:'Profil risque',en:'Risk profile',es:'Perfil de riesgo'}
+};
+
+// ══════════════════════════════════════════════
+// LANGUAGE SWITCH
+// ══════════════════════════════════════════════
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  if (btn && btn.classList) btn.classList.add('active');
+
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+  });
+
+  // Re-render the agent catalog and the active conversation in the new language
+  renderCatalog();
+  renderConversation();
+
+  // Re-render origins and FAQ
+  renderOrigins();
+  renderFAQ();
+}
+
+// ══════════════════════════════════════════════
+// ORIGINS RENDER
+// ══════════════════════════════════════════════
+function statLabel(raw) {
+  if (typeof raw === 'object') return raw[currentLang] || raw.en || raw.fr;
+  if (STAT_KEYS[raw]) return STAT_KEYS[raw][currentLang];
+  return raw;
+}
+
+function statVal(raw) {
+  if (typeof raw === 'object') return raw[currentLang] || raw.en || raw.fr;
+  return raw;
+}
+
+function renderOrigins() {
+  const grid = document.getElementById('origins-grid');
+  grid.innerHTML = '';
+  ORIGINS.forEach(o => {
+    const badges = o.badges.map(b => `<span class="commodity-badge ${b.cls}">${b[currentLang]||b.en||b.fr}</span>`).join('');
+    const stats = o.stats.map(([val, key]) => `
+      <div class="origin-stat">
+        <span class="origin-stat-val">${statVal(val)}</span>
+        <span class="origin-stat-key">${statLabel(key)}</span>
+      </div>`).join('');
+    grid.innerHTML += `
+      <div class="origin-card">
+        <span class="origin-flag">${o.flag}</span>
+        <div class="origin-country">${o.country[currentLang]||o.country.en}</div>
+        <div class="origin-region">${o.region[currentLang]||o.region.en}</div>
+        <div class="origin-commodities">${badges}</div>
+        <div class="origin-stats">${stats}</div>
+      </div>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// FAQ RENDER
+// ══════════════════════════════════════════════
+function renderFAQ() {
+  const list = document.getElementById('faqList');
+  list.innerHTML = '';
+  FAQ_DATA.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'faq-item';
+    div.innerHTML = `
+      <button class="faq-question" onclick="toggleFAQ(${i})">
+        <span class="faq-q-text">${item.q[currentLang]||item.q.en}</span>
+        <span class="faq-chevron">▾</span>
+      </button>
+      <div class="faq-answer" id="faq-ans-${i}">
+        <div class="faq-answer-inner">${item.a[currentLang]||item.a.en}</div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function toggleFAQ(idx) {
+  const items = document.querySelectorAll('.faq-item');
+  const ans = document.getElementById('faq-ans-' + idx);
+  const isOpen = items[idx].classList.contains('open');
+  items.forEach((it, i) => {
+    it.classList.remove('open');
+    const a = document.getElementById('faq-ans-' + i);
+    if (a) a.style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    items[idx].classList.add('open');
+    ans.style.maxHeight = ans.scrollHeight + 40 + 'px';
+  }
+}
+
+// ══════════════════════════════════════════════
+// AGENT CATALOG & SELECTION
+// ══════════════════════════════════════════════
+function t(obj){ return (obj && (obj[currentLang] || obj.en || obj.fr)) || ''; }
+
+function renderCatalog() {
+  const root = document.getElementById('agent-catalog');
+  if (!root) return;
+  root.innerHTML = '';
+  TIER_META.forEach(tier => {
+    const cards = tier.agents.map(key => {
+      const a = AGENTS[key];
+      const pain = a.pain ? `<div class="agent-card-pain">${t(a.pain)}</div>` : '';
+      const pitch = a.pitch ? `<div class="agent-card-pitch">${t(a.pitch)}</div>` : '';
+      const cta = currentLang === 'fr' ? 'Consulter →' : currentLang === 'es' ? 'Consultar →' : 'Open →';
+      const colors = AGENT_COLORS[key] || { bg: '#F5EDE0', text: '#1A0F09' };
+      const cardStyle = `background:${colors.bg};color:${colors.text};--ac:${a.accent}`;
+      return `<button class="agent-card${key===currentAgent?' active':''}" style="${cardStyle}" onclick="selectAgent('${key}', true)">
+        <div class="agent-card-top"><span class="agent-card-icon">${a.icon}</span><span class="agent-card-name">${t(a.name)}</span></div>
+        ${pain}${pitch}
+        <span class="agent-card-cta">${cta}</span>
+      </button>`;
+    }).join('');
+    root.innerHTML += `
+      <div class="tier-block">
+        <div class="tier-head">
+          <span class="tier-label">${t(tier.label)}</span>
+          <span class="tier-price">${t(tier.price)}</span>
+        </div>
+        <div class="agent-grid">${cards}</div>
+      </div>`;
+  });
+}
+
+function selectAgent(key, scroll) {
+  currentAgent = key;
+  document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+  renderCatalog();
+  renderConversation();
+  const ph = currentLang === 'fr' ? 'Posez votre question…' : currentLang === 'es' ? 'Haz tu pregunta…' : 'Ask the agent…';
+  document.getElementById('chat-input').placeholder = ph;
+  if (scroll) document.getElementById('chat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Render header, quick prompts and the full message history of the current agent
+function renderConversation() {
+  const a = AGENTS[currentAgent];
+  document.getElementById('chat-avatar').textContent = a.icon;
+  document.getElementById('chat-avatar').style.background = hexToRgba(a.accent, 0.15);
+  document.getElementById('chat-name').textContent = t(a.name);
+  document.getElementById('chat-status').textContent = t(a.status);
+
+  const quick = document.getElementById('chat-quick');
+  const prompts = (a.quick && (a.quick[currentLang] || a.quick.en)) || [];
+  quick.innerHTML = prompts.map((p, i) => `<button class="quick-btn" onclick="sendQuick(${i})">${p}</button>`).join('');
+
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  // welcome bubble
+  const w = document.createElement('div');
+  w.className = 'msg assistant';
+  w.innerHTML = `<div class="msg-avatar" style="background:${hexToRgba(a.accent,0.12)};font-size:14px;">${a.icon}</div>
+    <div class="msg-bubble">${t(a.welcome)}</div>`;
+  msgs.appendChild(w);
+  // replay stored history
+  histories[currentAgent].forEach(m => appendMsg(m.role, m.content, m.role === 'assistant' ? a.icon : null));
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`;
+}
+
+// ══════════════════════════════════════════════
+// CHAT (routed through the Netlify Function /api/chat)
+// ══════════════════════════════════════════════
+async function sendMsg() {
+  const agent = currentAgent;
+  const a = AGENTS[agent];
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  const sendBtn = document.getElementById('chat-send');
+  sendBtn.disabled = true;
+  appendMsg('user', text);
+  histories[agent].push({ role: 'user', content: text });
+  const typingId = 'typing-' + histories[agent].length + '-' + agent;
+  appendTyping(typingId);
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system: (a.system[currentLang] || a.system.en),
+        messages: histories[agent],
+        max_tokens: 1000
+      })
+    });
+    const data = await response.json();
+    removeTyping(typingId);
+    if (data.content && data.content[0] && data.content[0].text) {
+      const reply = data.content[0].text;
+      histories[agent].push({ role: 'assistant', content: reply });
+      appendMsg('assistant', reply, a.icon);
+    } else {
+      const msg = data.error ? (data.error.message || JSON.stringify(data.error)) : JSON.stringify(data).slice(0, 200);
+      const low = (msg || '').toLowerCase();
+      const isBilling = low.includes('credit') || low.includes('billing');
+      const detail = isBilling
+        ? '💳 AI Gateway credits unavailable — check your Netlify plan and credits.'
+        : msg;
+      appendMsg('assistant', '⚠ ' + detail, '⚠', true);
+    }
+  } catch (err) {
+    removeTyping(typingId);
+    appendMsg('assistant', '⚠ ' + (err.message || 'Network error — please retry'), '⚠', true);
+  }
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+function sendQuick(idx) {
+  const a = AGENTS[currentAgent];
+  const text = (a.quick[currentLang] || a.quick.en)[idx];
+  const input = document.getElementById('chat-input');
+  input.value = text;
+  sendMsg();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+  e.target.style.height = 'auto';
+  e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+}
+
+function formatMsg(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code>$1</code>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(.)/s, '<p>$1')
+    .replace(/(.)$/s, '$1</p>');
+}
+
+function appendMsg(role, text, avatarContent, isError) {
+  const container = document.getElementById('chat-messages');
+  const accentBg = hexToRgba(AGENTS[currentAgent].accent, 0.12);
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const avatarEmoji = role === 'user' ? '👤' : (avatarContent || '🤖');
+  const bubbleExtra = isError ? ' error-bubble' : '';
+  div.innerHTML = `
+    <div class="msg-avatar" style="background:${role==='user'?'var(--choc-dark)':'var(--sand)'};color:${role==='user'?'#fff':'var(--choc-dark)'};font-size:14px;">${avatarEmoji}</div>
+    <div class="msg-bubble${bubbleExtra}">${formatMsg(text)}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping(id) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant'; div.id = id;
+  div.innerHTML = `<div class="msg-avatar" style="background:rgba(0,0,0,.05);font-size:14px;">⋯</div>
+    <div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping(id) { const el=document.getElementById(id); if(el) el.remove(); }
+
+// ══════════════════════════════════════════════
+// SCROLL REVEAL & SKILL BARS
+// ══════════════════════════════════════════════
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) { setTimeout(()=>entry.target.classList.add('visible'), i*80); obs.unobserve(entry.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+function initSkillBars() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-bar').forEach(bar => { const w=bar.getAttribute('data-width'); if(w) bar.style.width=w+'%'; });
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.pillar-card').forEach(card => obs.observe(card));
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+// Apply EN translations to all static data-i18n elements on load
+document.querySelectorAll('[data-i18n]').forEach(el => { const k=el.getAttribute('data-i18n'); if(I18N.en[k]) el.textContent=I18N.en[k]; });
+document.querySelectorAll('[data-i18n-ph]').forEach(el => { const k=el.getAttribute('data-i18n-ph'); if(I18N.en[k]) el.placeholder=I18N.en[k]; });
+renderCatalog();
+renderConversation();
+renderOrigins();
+renderFAQ();
+initReveal();
+initSkillBars();
+
+
+</script>
+<script>
+window.addEventListener('message', function(e){
+  var d = e.data || {};
+  if (d && d.type === 'caafral:setLang' && typeof setLang === 'function') {
+    try { setLang(d.lang); } catch(_){}
+  }
+});
+</script>
+</body>
+
+</html>

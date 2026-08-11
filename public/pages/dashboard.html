@@ -1,0 +1,3406 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAAFRAL — Trade Platform</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Jost:wght@300;400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #1a120b;
+        --bg2: #231810;
+        --surface: #2c1f14;
+        --surface2: #3a2a1c;
+        --border: rgba(212, 175, 90, 0.15);
+        --gold: #d4af5a;
+        --gold2: #f0d080;
+        --gold-dim: rgba(212, 175, 90, 0.35);
+        --beige: #f5ead6;
+        --beige2: #e8d5b0;
+        --choco: #6b3a1f;
+        --choco2: #8b4e2a;
+        --green: #1a5c2a;
+        --green2: #2a7a3a;
+        --text: #f5ead6;
+        --text2: #c4a882;
+        --text3: #7a5e42;
+        --red: #c0392b;
+        --teal: #1a8a7a;
+        --sans: "Jost", sans-serif;
+        --serif: "Cormorant Garamond", serif;
+        --r: 10px;
+        --r-lg: 16px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        font-size: 15px;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        display: flex;
+        overflow-x: hidden;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-family: inherit;
+        color: inherit;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 0 0 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 100;
+        transition: transform 0.3s;
+      }
+      .sidebar-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 20px 20px;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(26, 92, 42, 0.3) 0%, transparent 100%);
+      }
+      .sidebar-logo img {
+        width: 90px;
+        height: 90px;
+        object-fit: contain;
+        border-radius: 50%;
+        border: 2px solid var(--gold-dim);
+        padding: 4px;
+        background: var(--surface);
+      }
+      .sidebar-brand {
+        font-family: var(--serif);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--gold);
+        letter-spacing: 0.08em;
+        margin-top: 10px;
+      }
+      .sidebar-tagline {
+        font-size: 0.62rem;
+        color: var(--text3);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-align: center;
+        margin-top: 4px;
+        line-height: 1.5;
+      }
+
+      .nav-section {
+        padding: 18px 12px 4px;
+      }
+      .nav-label {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text3);
+        padding: 0 8px;
+        margin-bottom: 6px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        color: var(--text2);
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        margin-bottom: 2px;
+      }
+      .nav-item:hover {
+        background: var(--surface);
+        color: var(--beige);
+      }
+      .nav-item.active {
+        background: linear-gradient(90deg, rgba(212, 175, 90, 0.2), rgba(212, 175, 90, 0.05));
+        color: var(--gold);
+        border-left: 2px solid var(--gold);
+      }
+      .nav-icon {
+        font-size: 15px;
+        width: 20px;
+        text-align: center;
+      }
+      .nav-badge {
+        margin-left: auto;
+        background: var(--gold);
+        color: var(--bg);
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 100px;
+      }
+
+      .shop-btn {
+        margin: 16px 12px 0;
+        padding: 11px 14px;
+        border-radius: var(--r);
+        background: linear-gradient(135deg, var(--choco), var(--choco2));
+        border: 1px solid var(--gold-dim);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gold2);
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+      .shop-btn:hover {
+        background: linear-gradient(135deg, var(--choco2), #a05e35);
+        box-shadow: 0 4px 20px rgba(212, 175, 90, 0.2);
+      }
+      .shop-btn-icon {
+        font-size: 18px;
+      }
+      .shop-btn-text {
+        flex: 1;
+      }
+      .shop-btn-title {
+        display: block;
+        font-size: 0.85rem;
+      }
+      .shop-btn-sub {
+        display: block;
+        font-size: 0.68rem;
+        color: var(--beige2);
+        opacity: 0.7;
+        margin-top: 1px;
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 16px 12px 0;
+        border-top: 1px solid var(--border);
+      }
+      .user-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--green), var(--choco));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+        color: var(--gold);
+      }
+      .user-name {
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: var(--beige);
+      }
+      .user-role {
+        font-size: 0.7rem;
+        color: var(--text3);
+      }
+
+      /* MAIN */
+      .main {
+        margin-left: 250px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      /* TOPBAR */
+      .topbar {
+        height: 62px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .topbar-title {
+        font-family: var(--serif);
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--gold);
+      }
+      .topbar-sub {
+        font-size: 0.72rem;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .t-btn {
+        padding: 6px 14px;
+        border-radius: 7px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text2);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .t-btn:hover {
+        color: var(--gold);
+        border-color: var(--gold-dim);
+      }
+      .t-btn.primary {
+        background: var(--gold);
+        color: var(--bg);
+        border-color: var(--gold);
+        font-weight: 600;
+      }
+      .t-btn.primary:hover {
+        background: var(--gold2);
+      }
+      .notif-btn {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      .notif-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--red);
+        border: 2px solid var(--bg2);
+      }
+
+      /* PAGES */
+      .page {
+        display: none;
+        flex: 1;
+      }
+      .page.active {
+        display: flex;
+        flex-direction: column;
+      }
+      .content {
+        padding: 26px;
+        flex: 1;
+      }
+
+      /* SECTION TITLE */
+      .section-header {
+        margin-bottom: 22px;
+      }
+      .section-title {
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .section-sub {
+        font-size: 0.8rem;
+        color: var(--text3);
+        margin-top: 3px;
+      }
+      .divider {
+        height: 1px;
+        background: linear-gradient(90deg, var(--gold-dim), transparent);
+        margin: 6px 0 0;
+      }
+
+      /* KPI GRID */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 12px 14px;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 0.4s ease both;
+        transition: border-color 0.2s;
+      }
+      .kpi-card:hover {
+        border-color: var(--gold-dim);
+      }
+      .kpi-card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--kc, var(--gold));
+      }
+      .kpi-card:nth-child(1) {
+        --kc: var(--gold);
+        animation-delay: 0.05s;
+      }
+      .kpi-card:nth-child(2) {
+        --kc: var(--green2);
+        animation-delay: 0.1s;
+      }
+      .kpi-card:nth-child(3) {
+        --kc: var(--choco2);
+        animation-delay: 0.15s;
+      }
+      .kpi-card:nth-child(4) {
+        --kc: var(--teal);
+        animation-delay: 0.2s;
+      }
+      .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .kpi-label {
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .kpi-icon {
+        font-size: 16px;
+      }
+      .kpi-value {
+        font-family: var(--serif);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--beige);
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+
+      .kpi-delta {
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .up {
+        color: #6fcf97;
+      }
+      .down {
+        color: var(--red);
+      }
+      .kpi-sub {
+        color: var(--text3);
+        font-size: 0.72rem;
+      }
+
+      /* CARD */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        overflow: hidden;
+        animation: fadeUp 0.4s ease both;
+        transition: border-color 0.2s;
+      }
+      .card:hover {
+        border-color: var(--gold-dim);
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .card-title {
+        font-family: var(--serif);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--beige);
+      }
+      .card-sub {
+        font-size: 0.72rem;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .card-body {
+        padding: 18px 20px;
+      }
+      .card-link {
+        font-size: 0.75rem;
+        color: var(--gold);
+        font-weight: 500;
+        cursor: pointer;
+        transition: opacity 0.15s;
+      }
+      .card-link:hover {
+        opacity: 0.7;
+      }
+
+      /* GRIDS */
+      .g2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .g32 {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .g-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* CHART */
+      .chart-box {
+        position: relative;
+        height: 190px;
+      }
+
+      /* TABLE */
+      .tbl-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      thead tr {
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        padding: 9px 14px;
+        text-align: left;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text3);
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(212, 175, 90, 0.05);
+        color: var(--text);
+      }
+      tbody tr:last-child td {
+        border: none;
+      }
+      tbody tr {
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      tbody tr:hover td {
+        background: rgba(212, 175, 90, 0.04);
+      }
+      .oid {
+        font-weight: 600;
+        color: var(--gold);
+        font-size: 0.8rem;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 100px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+      .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+      }
+      .b-delivered {
+        background: rgba(106, 189, 130, 0.12);
+        color: #6abd82;
+      }
+      .b-delivered .dot {
+        background: #6abd82;
+      }
+      .b-transit {
+        background: rgba(212, 175, 90, 0.12);
+        color: var(--gold);
+      }
+      .b-transit .dot {
+        background: var(--gold);
+      }
+      .b-pending {
+        background: rgba(139, 78, 42, 0.3);
+        color: #c9845a;
+      }
+      .b-pending .dot {
+        background: #c9845a;
+      }
+      .b-delayed {
+        background: rgba(192, 57, 43, 0.15);
+        color: #e07060;
+      }
+      .b-delayed .dot {
+        background: #e07060;
+      }
+      .b-processing {
+        background: rgba(26, 138, 122, 0.15);
+        color: #4ac5b5;
+      }
+      .b-processing .dot {
+        background: #4ac5b5;
+      }
+      .prog {
+        width: 70px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--surface2);
+        overflow: hidden;
+      }
+      .prog-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--gold), var(--gold2));
+      }
+
+      /* TIMELINE */
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .tl-item {
+        display: flex;
+        gap: 14px;
+        position: relative;
+      }
+      .tl-item:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: 15px;
+        top: 28px;
+        bottom: -10px;
+        width: 1px;
+        background: var(--border);
+      }
+      .tl-dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        flex-shrink: 0;
+        margin-top: 4px;
+        z-index: 1;
+      }
+      .tl-content {
+        flex: 1;
+        padding-bottom: 20px;
+      }
+      .tl-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--beige);
+      }
+      .tl-desc {
+        font-size: 0.75rem;
+        color: var(--text2);
+        margin-top: 2px;
+        line-height: 1.5;
+      }
+      .tl-time {
+        font-size: 0.68rem;
+        color: var(--text3);
+        margin-top: 4px;
+      }
+
+      /* FORM */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .field.full {
+        grid-column: 1/-1;
+      }
+      label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      input,
+      select,
+      textarea {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: var(--beige);
+        font-family: var(--sans);
+        font-size: 0.85rem;
+        outline: none;
+        transition: border-color 0.2s;
+        width: 100%;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--text3);
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--gold-dim);
+        box-shadow: 0 0 0 3px rgba(212, 175, 90, 0.08);
+      }
+      select option {
+        background: var(--surface2);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+      .btn-primary {
+        padding: 11px 24px;
+        background: linear-gradient(135deg, var(--gold), var(--gold2));
+        color: var(--bg);
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-primary:hover {
+        box-shadow: 0 4px 20px rgba(212, 175, 90, 0.4);
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        padding: 11px 20px;
+        background: transparent;
+        color: var(--text2);
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--gold-dim);
+        color: var(--gold);
+      }
+
+      /* ROUTE STEPS */
+      .route-path {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin: 16px 0;
+        flex-wrap: wrap;
+      }
+      .route-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        flex: 1;
+        min-width: 80px;
+        text-align: center;
+      }
+      .route-node-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        border: 2px solid var(--border);
+        background: var(--surface2);
+        transition: all 0.2s;
+      }
+      .route-node.done .route-node-dot {
+        background: rgba(106, 189, 130, 0.15);
+        border-color: #6abd82;
+      }
+      .route-node.active .route-node-dot {
+        background: rgba(212, 175, 90, 0.15);
+        border-color: var(--gold);
+        box-shadow: 0 0 12px rgba(212, 175, 90, 0.3);
+      }
+      .route-node-label {
+        font-size: 0.7rem;
+        color: var(--text2);
+        font-weight: 500;
+      }
+      .route-node-sub {
+        font-size: 0.63rem;
+        color: var(--text3);
+      }
+      .route-line {
+        flex: 1;
+        height: 2px;
+        background: var(--border);
+        min-width: 20px;
+      }
+      .route-line.done {
+        background: linear-gradient(90deg, #6abd82, var(--gold));
+      }
+
+      /* SHOP CTA */
+      .shop-cta {
+        background: linear-gradient(135deg, var(--green) 0%, var(--choco) 100%);
+        border: 1px solid var(--gold-dim);
+        border-radius: var(--r-lg);
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+        animation: fadeUp 0.4s ease both;
+      }
+      .shop-cta-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .shop-cta-title {
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--gold2);
+      }
+      .shop-cta-desc {
+        font-size: 0.72rem;
+        color: var(--beige2);
+        margin-top: 3px;
+        line-height: 1.45;
+        opacity: 0.85;
+      }
+
+      .shop-cta-btn {
+        padding: 12px 24px;
+        background: var(--gold);
+        color: var(--bg);
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+      .shop-cta-btn:hover {
+        background: var(--gold2);
+        box-shadow: 0 4px 20px rgba(212, 175, 90, 0.5);
+      }
+
+      /* STAT PILLS */
+      .stat-pills {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      .stat-pill {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        padding: 7px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text2);
+      }
+      .stat-pill-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      /* DONUT */
+      .donut-box {
+        position: relative;
+        height: 150px;
+      }
+      .donut-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .donut-val {
+        font-family: var(--serif);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--beige);
+      }
+      .donut-lbl {
+        font-size: 0.68rem;
+        color: var(--text3);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin-top: 12px;
+      }
+      .leg-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        color: var(--text2);
+      }
+      .leg-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ALERT */
+      .alert-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .alert-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 13px;
+        background: var(--surface2);
+        border-radius: 9px;
+        border-left: 3px solid var(--ac, var(--border));
+      }
+      .alert-item.warn {
+        --ac: var(--gold);
+      }
+      .alert-item.info {
+        --ac: var(--teal);
+      }
+      .a-title {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--beige);
+      }
+      .a-desc {
+        font-size: 0.73rem;
+        color: var(--text2);
+        margin-top: 2px;
+      }
+      .a-time {
+        font-size: 0.68rem;
+        color: var(--text3);
+        white-space: nowrap;
+      }
+
+      /* EMPTY STATE */
+      .empty {
+        text-align: center;
+        padding: 50px 20px;
+      }
+      .empty-icon {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+      }
+      .empty-title {
+        font-family: var(--serif);
+        font-size: 1.1rem;
+        color: var(--text2);
+      }
+      .empty-desc {
+        font-size: 0.78rem;
+        color: var(--text3);
+        margin-top: 6px;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 900px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .main {
+          margin-left: 0;
+        }
+        .g2,
+        .g32 {
+          grid-template-columns: 1fr;
+        }
+        .kpi-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        #menu-btn {
+          display: flex !important;
+        }
+        .shop-cta {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+      @media (max-width: 500px) {
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+        .content {
+          padding: 14px;
+        }
+      }
+
+      /* extra styles for new pages */
+      .alert-banner {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        border-radius: var(--r);
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .ab-text {
+        flex: 1;
+        font-size: 0.82rem;
+        color: #fde68a;
+      }
+      .ab-text strong {
+        font-weight: 700;
+      }
+      .ab-btn {
+        padding: 6px 14px;
+        background: rgba(245, 158, 11, 0.2);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #fde68a;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .lot-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+        margin-bottom: 18px;
+      }
+      .lot-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 16px;
+        position: relative;
+        transition: border-color 0.2s;
+      }
+      .lot-card:hover {
+        border-color: var(--gold-dim);
+      }
+      .lot-card-id {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--text3);
+        letter-spacing: 0.07em;
+        margin-bottom: 3px;
+      }
+      .lot-card-name {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--beige);
+        margin-bottom: 1px;
+      }
+      .lot-card-loc {
+        font-size: 0.7rem;
+        color: var(--text3);
+        margin-bottom: 10px;
+      }
+      .lot-score {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border: 2px solid var(--gold);
+        color: var(--gold);
+      }
+      .lot-score.amber {
+        border-color: #f59e0b;
+        color: #f59e0b;
+      }
+      .lot-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 10px;
+      }
+      .tag {
+        font-size: 0.62rem;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 3px;
+      }
+      .tag-ship {
+        background: rgba(59, 130, 246, 0.15);
+        color: #60a5fa;
+      }
+      .tag-org {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+      }
+      .tag-ra {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+      }
+      .tag-utz {
+        background: rgba(139, 92, 246, 0.15);
+        color: #a78bfa;
+      }
+      .tag-ft {
+        background: rgba(16, 185, 129, 0.15);
+        color: #6ee7b7;
+      }
+      .tag-pend {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+      }
+      .tag-act {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+      }
+      .lot-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        font-size: 0.72rem;
+        border-top: 1px solid var(--border);
+        padding-top: 10px;
+        margin-top: 4px;
+      }
+      .lm-lbl {
+        font-size: 0.6rem;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 2px;
+      }
+      .lm-val {
+        font-weight: 600;
+        color: var(--beige);
+      }
+      .lot-supplier {
+        font-size: 0.68rem;
+        color: var(--text3);
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .comp-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 16px 18px;
+        margin-bottom: 11px;
+        transition: border-color 0.2s;
+      }
+      .comp-card:hover {
+        border-color: var(--gold-dim);
+      }
+      .comp-card.warn {
+        border-color: rgba(245, 158, 11, 0.35);
+      }
+      .comp-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+      .comp-id {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--text3);
+        letter-spacing: 0.06em;
+      }
+      .comp-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--beige);
+        margin-top: 1px;
+      }
+      .comp-route {
+        font-size: 0.7rem;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .comp-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .comp-meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .comp-meta-lbl {
+        font-size: 0.6rem;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .comp-meta-val {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--beige);
+      }
+      .risk-low {
+        color: #6abd82;
+        font-weight: 700;
+      }
+      .risk-med {
+        color: #f59e0b;
+        font-weight: 700;
+      }
+      .shp-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 16px 18px;
+        margin-bottom: 11px;
+        transition: border-color 0.2s;
+      }
+      .shp-card:hover {
+        border-color: var(--gold-dim);
+      }
+      .shp-card.warn {
+        border-color: rgba(245, 158, 11, 0.35);
+      }
+      .shp-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 11px;
+      }
+      .shp-id {
+        font-weight: 700;
+        color: var(--gold);
+        font-size: 0.85rem;
+      }
+      .shp-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-top: 1px;
+        color: var(--beige);
+      }
+      .shp-route {
+        font-size: 0.71rem;
+        color: var(--text3);
+        margin-top: 1px;
+      }
+      .shp-eta {
+        text-align: right;
+      }
+      .shp-eta-val {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--beige);
+      }
+      .shp-eta-lbl {
+        font-size: 0.65rem;
+        color: var(--text3);
+      }
+      .shp-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+      .shp-lot {
+        font-size: 0.7rem;
+        color: var(--text3);
+      }
+      .shp-pct {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--gold);
+      }
+      .rrow {
+        display: flex;
+        align-items: flex-start;
+        margin: 12px 0 5px;
+      }
+      .rn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        flex: 1;
+        text-align: center;
+      }
+      .rdot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--surface2);
+        border: 2px solid var(--border);
+        margin: 0 auto;
+      }
+      .rdot.done {
+        background: #6abd82;
+        border-color: #6abd82;
+      }
+      .rdot.cur {
+        background: var(--gold);
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(212, 175, 90, 0.2);
+      }
+      .rlbl {
+        font-size: 0.6rem;
+        color: var(--text3);
+        margin-top: 3px;
+        white-space: nowrap;
+      }
+      .rline {
+        flex: 1;
+        height: 2px;
+        background: var(--border);
+        margin-top: 4px;
+        min-width: 8px;
+      }
+      .rline.done {
+        background: #6abd82;
+      }
+      .prog-bar-full {
+        width: 100%;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--surface2);
+        overflow: hidden;
+        margin-top: 6px;
+        position: relative;
+      }
+      .prog-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, var(--gold), var(--gold2));
+        position: relative;
+        transform-origin: left center;
+        animation: progGrow 1.4s cubic-bezier(.22,.9,.3,1) both;
+        overflow: hidden;
+      }
+      .prog-bar-fill::after {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+        transform: translateX(-100%);
+        animation: progShimmer 2.2s linear infinite;
+      }
+      @keyframes progGrow { from { transform: scaleX(0);} to { transform: scaleX(1);} }
+      @keyframes progShimmer { to { transform: translateX(100%);} }
+      .rdot.cur {
+        animation: dotPulse 1.6s ease-in-out infinite;
+      }
+      @keyframes dotPulse {
+        0%,100% { box-shadow: 0 0 0 0 rgba(212,175,55,.7);}
+        50% { box-shadow: 0 0 0 8px rgba(212,175,55,0);}
+      }
+      .prog-bar-fill.amber {
+        background: var(--teal);
+      }
+      .prog-bar-fill.warn {
+        background: #f59e0b;
+      }
+
+      .partner-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .partner-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 16px;
+        transition: border-color 0.2s;
+      }
+      .partner-card:hover {
+        border-color: var(--gold-dim);
+      }
+      .p-emoji {
+        font-size: 1.5rem;
+        margin-bottom: 7px;
+      }
+      .p-name {
+        font-weight: 700;
+        color: var(--beige);
+        font-size: 0.87rem;
+        margin-bottom: 1px;
+      }
+      .p-role {
+        font-size: 0.7rem;
+        color: var(--text3);
+        margin-bottom: 9px;
+      }
+      .coming {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 280px;
+      }
+      .coming-icon {
+        font-size: 2rem;
+        margin-bottom: 12px;
+        opacity: 0.3;
+      }
+      .coming-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text3);
+      }
+      .coming-sub {
+        font-size: 0.75rem;
+        color: var(--text3);
+        opacity: 0.6;
+        margin-top: 4px;
+      }
+      .spills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .spill {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 5px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.15s;
+        color: var(--text2);
+      }
+      .spill.active {
+        background: var(--gold);
+        color: var(--bg);
+        border-color: var(--gold);
+      }
+      .spill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+      @media (max-width: 900px) {
+        .lot-grid,
+        .partner-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .g2,
+        .g32 {
+          grid-template-columns: 1fr;
+        }
+        .kpi-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+        .lot-grid,
+        .partner-grid {
+          grid-template-columns: 1fr;
+        }
+        .content {
+          padding: 14px;
+        }
+      }
+
+      /* --- MOBILE RESPONSIVE --- */
+      body {
+        font-size: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          position: fixed;
+          left: -260px;
+          width: 260px;
+          height: 100%;
+          z-index: 100;
+          transition: left 0.3s ease;
+        }
+        .sidebar.open {
+          left: 0;
+        }
+        #sb-overlay {
+          display: none;
+        }
+        .sidebar.open ~ #sb-overlay {
+          display: block !important;
+        }
+        .main {
+          margin-left: 0 !important;
+          width: 100% !important;
+        }
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr) !important;
+          gap: 10px !important;
+        }
+        .g2,
+        .g32,
+        .form-grid,
+        .lot-grid,
+        .partner-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .content {
+          padding: 12px !important;
+        }
+        .topbar {
+          padding: 12px 14px 0 !important;
+        }
+        .tbl-wrap {
+          overflow-x: auto;
+        }
+        table {
+          min-width: 520px;
+        }
+        #menu-btn {
+          display: flex !important;
+        }
+        .shop-cta {
+          flex-direction: column;
+          gap: 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .kpi-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .section-title,
+        .topbar-title {
+          font-size: 1.1rem;
+        }
+        .kpi-value {
+          font-size: 1.6rem;
+        }
+      }
+    </style>
+    <style>
+      /* Layout containment — keep embeds and grids inside the viewport */
+      html, body { max-width: 100%; overflow-x: hidden; }
+      iframe, img, video, canvas, table { max-width: 100%; }
+      .main, .content, .page, .card, .card-body, .kpi-grid, .g32 { min-width: 0; }
+      .main, .content { overflow-x: hidden; }
+      .kpi-grid > *, .g32 > * { min-width: 0; }
+      @media (max-width: 860px) {
+        .kpi-grid { grid-template-columns: 1fr !important; }
+        .g32 { grid-template-columns: 1fr !important; }
+        .card-head { flex-wrap: wrap; gap: 8px; }
+        .table-wrap, .card-body { overflow-x: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SIDEBAR OVERLAY (mobile) -->
+    <div
+      id="sb-overlay"
+      onclick="closeSidebar()"
+      style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 99"
+    ></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img
+          src="data:image/png;base64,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"
+          alt="CAAFRAL"
+        />
+        <div class="sidebar-brand">CAAFRAL</div>
+        <div class="sidebar-tagline">
+          From the Heart of Africa
+          <br />
+          to the Soul of Latin America
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Platform</div>
+        <div class="nav-item active" id="nav-dash" onclick="go('dash')">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </div>
+        <div class="nav-item" id="nav-src" onclick="go('src')">
+          <span class="nav-icon">🌱</span>
+          Sourcing
+        </div>
+        <div class="nav-item" id="nav-trades" onclick="go('trades')">
+          <span class="nav-icon">🤝</span>
+          Trades
+        </div>
+        <div class="nav-item" id="nav-ship" onclick="go('ship')">
+          <span class="nav-icon">🚢</span>
+          Shipments
+        </div>
+        <div class="nav-item" id="nav-comp" onclick="go('comp')">
+          <span class="nav-icon">✅</span>
+          Compliance
+          <span class="nav-badge">2</span>
+        </div>
+        <div class="nav-item" id="nav-docs" onclick="go('docs')">
+          <span class="nav-icon">📄</span>
+          Documents
+        </div>
+        <div class="nav-item" id="nav-price" onclick="go('price')">
+          <span class="nav-icon">📈</span>
+          Pricing
+        </div>
+        <div class="nav-item" id="nav-part" onclick="go('part')">
+          <span class="nav-icon">🤝</span>
+          Partners
+        </div>
+      </div>
+
+
+      <div class="sidebar-footer">
+        <div class="user-row">
+          <div class="avatar">DB</div>
+          <div>
+            <div class="user-name">Dear Buyer</div>
+            <div class="user-role">Trade Partner</div>
+
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button
+            id="menu-btn"
+            class="menu-btn"
+            style="
+              display: none;
+              width: 38px;
+              height: 38px;
+              border-radius: 8px;
+              background: var(--surface);
+              border: 1px solid var(--border);
+              color: var(--gold);
+              font-size: 18px;
+              align-items: center;
+              justify-content: center;
+              cursor: pointer;
+              flex-shrink: 0;
+            "
+          >
+            ☰
+          </button>
+          <div>
+            <div class="topbar-title" id="pt">Dashboard</div>
+            <div class="topbar-sub" id="ps">
+              Operations overview ·
+              <span id="clock"></span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          
+          <div class="notif-btn">
+            <div class="notif-dot"></div>
+            🔔
+          </div>
+        </div>
+      </header>
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="page active" id="p-dash">
+        <div class="content">
+          <!-- HERO BANNER -->
+          <div class="shop-cta">
+            <img
+              src="data:image/png;base64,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"
+              style="
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                border: 2px solid var(--gold-dim);
+                object-fit: contain;
+                padding: 3px;
+                background: var(--surface);
+                flex-shrink: 0;
+              "
+            />
+            <div class="shop-cta-text">
+              <div class="shop-cta-title" id="greet">Hello, Dear Buyer</div>
+              <div class="shop-cta-desc">
+                <span id="hero-date">—</span> · Del Corazón de África al Alma de América Latina · Operations overview updated in real
+                time.
+              </div>
+
+            </div>
+            <div style="display: flex; gap: 16px; align-items: center; flex-shrink: 0">
+              <div style="text-align: right">
+                <div style="font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: var(--gold)">
+                  £148k
+                </div>
+                <div style="font-size: 0.65rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em">
+                  Pipeline
+                </div>
+              </div>
+              <div style="text-align: right">
+                <div style="font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: var(--gold)">
+                  22.4t
+                </div>
+                <div style="font-size: 0.65rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em">
+                  Volume
+                </div>
+              </div>
+              <button class="btn-primary" onclick="go('trades')" style="white-space: nowrap">+ New Trade</button>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Active Trades</div>
+                <div class="kpi-icon">🤝</div>
+              </div>
+              <div class="kpi-value">7</div>
+              <div class="kpi-delta up">↑ 3 this month</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Total Volume</div>
+                <div class="kpi-icon">⚖️</div>
+              </div>
+              <div class="kpi-value">22.4t</div>
+              <div class="kpi-delta up">↑ +8.2t vs last month</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Pipeline Value</div>
+                <div class="kpi-icon">💰</div>
+              </div>
+              <div class="kpi-value">£148,200</div>
+              <div class="kpi-delta up">↑ +12%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Avg. Margin</div>
+                <div class="kpi-icon">📊</div>
+              </div>
+              <div class="kpi-value">15.8%</div>
+              <div class="kpi-delta down">↓ −0.4%</div>
+            </div>
+          </div>
+
+          <!-- LIVE MARKET BAND -->
+          <div class="card" style="margin-bottom: 22px; animation-delay: 0.18s">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Live Commodity Prices</div>
+                <div class="card-sub">Arabica · Robusta · Cocoa · FX — indicative live feed</div>
+              </div>
+              <span class="card-link" style="cursor:default">● Live</span>
+            </div>
+            <div class="card-body" style="padding: 0; background: linear-gradient(180deg, #1a1208, #120c05); border-top:1px solid var(--border);">
+              <div id="live-ticker" style="display:flex; gap:0; overflow:hidden; white-space:nowrap; padding:14px 0;">
+                <div id="live-ticker-track" style="display:inline-flex; gap:36px; padding-left:24px; animation: tickerScroll 40s linear infinite;"></div>
+              </div>
+              <style>
+                @keyframes tickerScroll { from { transform: translateX(0);} to { transform: translateX(-50%);} }
+                .lt-item { display:inline-flex; align-items:center; gap:10px; font-family: var(--serif); }
+                .lt-sym { color: var(--gold); font-weight:700; letter-spacing:.04em; font-size:.82rem; text-transform:uppercase; }
+                .lt-px { color:#fff; font-weight:700; font-size:1rem; font-variant-numeric: tabular-nums; }
+                .lt-ch { font-size:.78rem; font-weight:600; font-variant-numeric: tabular-nums; }
+                .lt-ch.up { color:#4ade80;} .lt-ch.dn { color:#f87171;}
+                .lt-dot { width:6px; height:6px; border-radius:50%; background: var(--gold); box-shadow:0 0 8px var(--gold); animation: dotPulse 1.6s ease-in-out infinite;}
+              </style>
+            </div>
+          </div>
+
+
+          <!-- LIVE SHIPPING + NEWS -->
+          <div class="g32" style="margin-bottom: 22px">
+            <div class="card" style="animation-delay: 0.22s">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Live Vessel Traffic</div>
+                  <div class="card-sub">Africa → UK / EU corridor · MarineTraffic AIS</div>
+                </div>
+                <a class="card-link" href="https://www.marinetraffic.com/" target="_blank" rel="noopener">Open →</a>
+              </div>
+              <div class="card-body" style="padding: 0">
+                <iframe
+                  src="https://www.marinetraffic.com/en/ais/embed/zoom:3/centery:15/centerx:-5/maptype:4/shownames:false/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:false/remember:false"
+                  width="100%" height="340" frameborder="0" style="display:block; border:0; border-radius:0 0 var(--r-lg) var(--r-lg)"
+                  loading="lazy" referrerpolicy="no-referrer"></iframe>
+              </div>
+            </div>
+            <div class="card" style="animation-delay: 0.26s">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Market News</div>
+                  <div class="card-sub">Coffee & cocoa headlines</div>
+                </div>
+                <a class="card-link" href="https://news.google.com/search?q=coffee+cocoa+trade" target="_blank" rel="noopener">More →</a>
+              </div>
+              <div class="card-body" style="padding: 0">
+                <iframe
+                  src="https://news.google.com/search?q=coffee%20cocoa%20trade&hl=en&gl=US&ceid=US:en"
+                  width="100%" height="340" frameborder="0" style="display:block; border:0; border-radius:0 0 var(--r-lg) var(--r-lg); background:#fff"
+                  loading="lazy" referrerpolicy="no-referrer"></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- ORIGIN WEATHER -->
+          <div class="card" style="margin-bottom: 22px; animation-delay: 0.3s">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Origin Conditions</div>
+                <div class="card-sub">Live weather across key African origins</div>
+              </div>
+              <span class="card-link" style="cursor:default">🌍 5 origins</span>
+            </div>
+            <div class="card-body" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+              <div>
+                <div style="font-size:.78rem; color:var(--text2); margin-bottom:6px; font-weight:600">🇰🇪 Nairobi, Kenya</div>
+                <img src="https://wttr.in/Nairobi_0pq_lang=en.png" alt="Nairobi weather" style="width:100%; max-width:260px; height:120px; object-fit:contain; border:1px solid var(--border); border-radius:10px; background:#0d0904" loading="lazy" />
+              </div>
+              <div>
+                <div style="font-size:.78rem; color:var(--text2); margin-bottom:6px; font-weight:600">🇺🇬 Kampala, Uganda</div>
+                <img src="https://wttr.in/Kampala_0pq_lang=en.png" alt="Kampala weather" style="width:100%; max-width:260px; height:120px; object-fit:contain; border:1px solid var(--border); border-radius:10px; background:#0d0904" loading="lazy" />
+              </div>
+              <div>
+                <div style="font-size:.78rem; color:var(--text2); margin-bottom:6px; font-weight:600">🇨🇮 Abidjan, Côte d'Ivoire</div>
+                <img src="https://wttr.in/Abidjan_0pq_lang=en.png" alt="Abidjan weather" style="width:100%; max-width:260px; height:120px; object-fit:contain; border:1px solid var(--border); border-radius:10px; background:#0d0904" loading="lazy" />
+              </div>
+              <div>
+                <div style="font-size:.78rem; color:var(--text2); margin-bottom:6px; font-weight:600">🇬🇭 Accra, Ghana</div>
+                <img src="https://wttr.in/Accra_0pq_lang=en.png" alt="Accra weather" style="width:100%; max-width:260px; height:120px; object-fit:contain; border:1px solid var(--border); border-radius:10px; background:#0d0904" loading="lazy" />
+              </div>
+              <div>
+                <div style="font-size:.78rem; color:var(--text2); margin-bottom:6px; font-weight:600">🇪🇹 Addis Ababa, Ethiopia</div>
+                <img src="https://wttr.in/Addis+Ababa_0pq_lang=en.png" alt="Addis Ababa weather" style="width:100%; max-width:260px; height:120px; object-fit:contain; border:1px solid var(--border); border-radius:10px; background:#0d0904" loading="lazy" />
+              </div>
+            </div>
+
+          </div>
+
+
+          <!-- Recent Trades + Alerts -->
+          <div class="g32">
+            <div class="card" style="animation-delay: 0.2s">
+              <div class="card-head">
+                <div><div class="card-title">Recent Trades</div></div>
+                <button class="card-link" onclick="go('trades')">View all →</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Trade ID</th>
+                      <th>Product</th>
+                      <th>Buyer</th>
+                      <th>Vol.</th>
+                      <th>Value</th>
+                      <th>Margin</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr onclick="go('trades')">
+                      <td class="oid">TRD-2024-041</td>
+                      <td>Arabica Coffee</td>
+                      <td>Monmouth Coffee</td>
+                      <td>3.2t</td>
+                      <td>£18,400</td>
+                      <td class="up" style="font-weight: 600">14%</td>
+                      <td>
+                        <span class="badge b-transit">
+                          <span class="dot"></span>
+                          Active
+                        </span>
+                      </td>
+                    </tr>
+                    <tr onclick="go('trades')">
+                      <td class="oid">TRD-2024-040</td>
+                      <td>Cacao Paste</td>
+                      <td>Hotel Chocolat</td>
+                      <td>1.8t</td>
+                      <td>£9,720</td>
+                      <td class="up" style="font-weight: 600">18%</td>
+                      <td>
+                        <span class="badge b-delivered">
+                          <span class="dot"></span>
+                          Shipped
+                        </span>
+                      </td>
+                    </tr>
+                    <tr onclick="go('trades')">
+                      <td class="oid">TRD-2024-039</td>
+                      <td>Robusta Coffee</td>
+                      <td>Grind Coffee</td>
+                      <td>5.0t</td>
+                      <td>£21,500</td>
+                      <td class="up" style="font-weight: 600">11%</td>
+                      <td>
+                        <span class="badge b-processing">
+                          <span class="dot"></span>
+                          Confirmed
+                        </span>
+                      </td>
+                    </tr>
+                    <tr onclick="go('trades')">
+                      <td class="oid">TRD-2024-038</td>
+                      <td>Cacao Nibs</td>
+                      <td>Prestat London</td>
+                      <td>0.9t</td>
+                      <td>£6,300</td>
+                      <td class="up" style="font-weight: 600">22%</td>
+                      <td>
+                        <span class="badge b-delivered">
+                          <span class="dot"></span>
+                          Completed
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" style="animation-delay: 0.25s">
+              <div class="card-head"><div class="card-title">Alerts &amp; Activity</div></div>
+              <div class="card-body">
+                <div
+                  style="
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 9px;
+                    padding: 9px 0;
+                    border-bottom: 1px solid var(--border);
+                  "
+                >
+                  <div
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      border-radius: 50%;
+                      background: var(--red);
+                      margin-top: 4px;
+                      flex-shrink: 0;
+                    "
+                  ></div>
+                  <div>
+                    <div style="font-size: 0.82rem; font-weight: 500; color: var(--beige)">
+                      EUDR doc missing for SHP-2024-016
+                    </div>
+                    <div style="font-size: 0.7rem; color: var(--text3); margin-top: 2px">2h ago</div>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 9px;
+                    padding: 9px 0;
+                    border-bottom: 1px solid var(--border);
+                  "
+                >
+                  <div
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      border-radius: 50%;
+                      background: #6abd82;
+                      margin-top: 4px;
+                      flex-shrink: 0;
+                    "
+                  ></div>
+                  <div>
+                    <div style="font-size: 0.82rem; font-weight: 500; color: var(--beige)">
+                      SHP-2024-017 cleared Hamburg customs
+                    </div>
+                    <div style="font-size: 0.7rem; color: var(--text3); margin-top: 2px">5h ago</div>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: flex-start; gap: 9px; padding: 9px 0">
+                  <div
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      border-radius: 50%;
+                      background: #f59e0b;
+                      margin-top: 4px;
+                      flex-shrink: 0;
+                    "
+                  ></div>
+                  <div>
+                    <div style="font-size: 0.82rem; font-weight: 500; color: var(--beige)">
+                      LOT-GH-0441 quality re-check requested
+                    </div>
+                    <div style="font-size: 0.7rem; color: var(--text3); margin-top: 2px">1d ago</div>
+                  </div>
+                </div>
+                <button class="card-link" style="margin-top: 10px; display: block" onclick="go('comp')">
+                  View Compliance Issues →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Shipments -->
+          <div class="card" style="animation-delay: 0.3s">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Live Shipments</div>
+                <div class="card-sub">Active shipments to UK &amp; EU</div>
+              </div>
+              <button class="card-link" onclick="go('ship')">View all →</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr)">
+              <div style="padding: 16px 18px; border-right: 1px solid var(--border)">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px">
+                  <div>
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.82rem">SHP-2024-018</div>
+                    <div style="font-weight: 600; font-size: 0.85rem; color: var(--beige); margin-top: 1px">
+                      Arabica Coffee · 3.2t
+                    </div>
+                    <div style="font-size: 0.68rem; color: var(--text3); margin-top: 1px">Accra → Tilbury, London</div>
+                  </div>
+                  <span class="badge b-transit">
+                    <span class="dot"></span>
+                    In Transit
+                  </span>
+                </div>
+                <div class="rrow">
+                  <div class="rn">
+                    <div class="rdot done"></div>
+                    <div class="rlbl">Origin</div>
+                  </div>
+                  <div class="rline done"></div>
+                  <div class="rn">
+                    <div class="rdot done"></div>
+                    <div class="rlbl">Port Dep.</div>
+                  </div>
+                  <div class="rline done"></div>
+                  <div class="rn">
+                    <div class="rdot cur"></div>
+                    <div class="rlbl">Transit</div>
+                  </div>
+                  <div class="rline"></div>
+                  <div class="rn">
+                    <div class="rdot"></div>
+                    <div class="rlbl">UK Arr.</div>
+                  </div>
+                  <div class="rline"></div>
+                  <div class="rn">
+                    <div class="rdot"></div>
+                    <div class="rlbl">Delivered</div>
+                  </div>
+                </div>
+                <div class="prog-bar-full"><div class="prog-bar-fill" style="width: 68%"></div></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 5px">
+                  <span style="font-size: 0.67rem; color: var(--text3)">LOT-GH-0441 · Monmouth Coffee</span>
+                  <span style="font-size: 0.7rem; font-weight: 600; color: var(--gold)">68% · ETA May 12</span>
+                </div>
+              </div>
+              <div style="padding: 16px 18px; border-right: 1px solid var(--border)">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px">
+                  <div>
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.82rem">SHP-2024-017</div>
+                    <div style="font-weight: 600; font-size: 0.85rem; color: var(--beige); margin-top: 1px">
+                      Robusta Coffee · 5.0t
+                    </div>
+                    <div style="font-size: 0.68rem; color: var(--text3); margin-top: 1px">
+                      Addis Ababa → Hamburg → London
+                    </div>
+                  </div>
+                  <span class="badge b-transit">
+                    <span class="dot"></span>
+                    In Transit
+                  </span>
+                </div>
+                <div class="rrow">
+                  <div class="rn">
+                    <div class="rdot done"></div>
+                    <div class="rlbl">Origin</div>
+                  </div>
+                  <div class="rline done"></div>
+                  <div class="rn">
+                    <div class="rdot done"></div>
+                    <div class="rlbl">Port Dep.</div>
+                  </div>
+                  <div class="rline done"></div>
+                  <div class="rn">
+                    <div class="rdot done"></div>
+                    <div class="rlbl">Transit</div>
+                  </div>
+                  <div class="rline done"></div>
+                  <div class="rn">
+                    <div class="rdot cur"></div>
+                    <div class="rlbl">Pre-arr.</div>
+                  </div>
+                  <div class="rline"></div>
+                  <div class="rn">
+                    <div class="rdot"></div>
+                    <div class="rlbl">Delivered</div>
+                  </div>
+                </div>
+                <div class="prog-bar-full"><div class="prog-bar-fill" style="width: 88%"></div></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 5px">
+                  <span style="font-size: 0.67rem; color: var(--text3)">LOT-ET-0389 · Grind Coffee</span>
+                  <span style="font-size: 0.7rem; font-weight: 600; color: var(--gold)">88% · ETA May 4</span>
+                </div>
+              </div>
+              <div style="padding: 16px 18px">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px">
+                  <div>
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.82rem">SHP-2024-016</div>
+                    <div style="font-weight: 600; font-size: 0.85rem; color: var(--beige); margin-top: 1px">
+                      Cacao Paste · 1.8t
+                    </div>
+                    <div style="font-size: 0.68rem; color: var(--text3); margin-top: 1px">
+                      Abidjan → Tilbury, London
+                    </div>
+                  </div>
+                  <span class="badge b-pending">
+                    <span class="dot"></span>
+                    Review
+                  </span>
+                </div>
+                <div class="rrow">
+                  <div class="rn">
+                    <div class="rdot done"></div>
+                    <div class="rlbl">Origin</div>
+                  </div>
+                  <div class="rline done"></div>
+                  <div class="rn">
+                    <div class="rdot cur"></div>
+                    <div class="rlbl">Port Dep.</div>
+                  </div>
+                  <div class="rline"></div>
+                  <div class="rn">
+                    <div class="rdot"></div>
+                    <div class="rlbl">Transit</div>
+                  </div>
+                  <div class="rline"></div>
+                  <div class="rn">
+                    <div class="rdot"></div>
+                    <div class="rlbl">UK Arr.</div>
+                  </div>
+                  <div class="rline"></div>
+                  <div class="rn">
+                    <div class="rdot"></div>
+                    <div class="rlbl">Delivered</div>
+                  </div>
+                </div>
+                <div class="prog-bar-full"><div class="prog-bar-fill warn" style="width: 22%"></div></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 5px">
+                  <span style="font-size: 0.67rem; color: var(--text3)">LOT-CI-0320 · Hotel Chocolat</span>
+                  <span style="font-size: 0.7rem; font-weight: 600; color: #f59e0b">22% · ETA May 28</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SOURCING ═══ -->
+      <div class="page" id="p-src">
+        <div class="content">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <div>
+              <div style="font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--gold)">
+                Sourcing
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text3); margin-top: 2px">
+                Supplier management, lot tracking and quality control
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn-ghost">+ Add Supplier</button>
+              <button class="btn-primary" onclick="">+ Create Lot</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-bottom: 18px">
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Active Suppliers</div></div>
+              <div class="kpi-value">5</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Total Lots</div></div>
+              <div class="kpi-value">5</div>
+              <div class="kpi-delta kpi-sub">across 4 countries</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Avg. Quality Score</div></div>
+              <div class="kpi-value">86.4</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Certified Volume</div></div>
+              <div class="kpi-value">78%</div>
+              <div class="kpi-delta kpi-sub">of total supply</div>
+            </div>
+          </div>
+          <div class="spills">
+            <span class="spill active">All Lots</span>
+            <span class="spill">Pending</span>
+            <span class="spill">Active</span>
+            <span class="spill">Shipped</span>
+          </div>
+          <div class="lot-grid">
+            <div class="lot-card">
+              <div class="lot-score">86</div>
+              <div class="lot-card-id">LOT-GH-0441</div>
+              <div class="lot-card-name">Arabica Coffee</div>
+              <div class="lot-card-loc">Western Region, Ghana</div>
+              <div class="lot-tags">
+                <span class="tag tag-ship">Shipped</span>
+                <span class="tag tag-org">Organic</span>
+              </div>
+              <div class="lot-meta">
+                <div>
+                  <div class="lm-lbl">Weight</div>
+                  <div class="lm-val">3.2t</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Grade</div>
+                  <div class="lm-val">Grade 1</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Moisture</div>
+                  <div class="lm-val">11.2%</div>
+                </div>
+              </div>
+              <div class="lot-supplier">Ashanti Farms Ltd · Harvest Mar 2026</div>
+            </div>
+            <div class="lot-card">
+              <div class="lot-score">82</div>
+              <div class="lot-card-id">LOT-ET-0389</div>
+              <div class="lot-card-name">Robusta Coffee</div>
+              <div class="lot-card-loc">SNNPR, Ethiopia</div>
+              <div class="lot-tags">
+                <span class="tag tag-ship">Shipped</span>
+                <span class="tag tag-ra">Rainforest Alliance</span>
+              </div>
+              <div class="lot-meta">
+                <div>
+                  <div class="lm-lbl">Weight</div>
+                  <div class="lm-val">5.0t</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Grade</div>
+                  <div class="lm-val">Grade 2</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Moisture</div>
+                  <div class="lm-val">12.0%</div>
+                </div>
+              </div>
+              <div class="lot-supplier">Yirgacheffe Cooperative · Harvest Feb 2026</div>
+            </div>
+            <div class="lot-card">
+              <div class="lot-score amber">79</div>
+              <div class="lot-card-id">LOT-CI-0320</div>
+              <div class="lot-card-name">Cacao Paste</div>
+              <div class="lot-card-loc">Haut-Sassandra, Ivory Coast</div>
+              <div class="lot-tags"><span class="tag tag-act">Active</span></div>
+              <div class="lot-meta">
+                <div>
+                  <div class="lm-lbl">Weight</div>
+                  <div class="lm-val">1.8t</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Grade</div>
+                  <div class="lm-val">Premium</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Moisture</div>
+                  <div class="lm-val">7.5%</div>
+                </div>
+              </div>
+              <div class="lot-supplier">Abidjan Export Co. · Harvest Apr 2026</div>
+            </div>
+            <div class="lot-card">
+              <div class="lot-score">84</div>
+              <div class="lot-card-id">LOT-UG-0217</div>
+              <div class="lot-card-name">Robusta Coffee</div>
+              <div class="lot-card-loc">Mbale, Uganda</div>
+              <div class="lot-tags">
+                <span class="tag tag-pend">Pending</span>
+                <span class="tag tag-utz">UTZ</span>
+              </div>
+              <div class="lot-meta">
+                <div>
+                  <div class="lm-lbl">Weight</div>
+                  <div class="lm-val">2.5t</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Grade</div>
+                  <div class="lm-val">Grade 1</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Moisture</div>
+                  <div class="lm-val">11.8%</div>
+                </div>
+              </div>
+              <div class="lot-supplier">Bugisu Cooperative · Harvest Jan 2026</div>
+            </div>
+            <div class="lot-card">
+              <div class="lot-score">91</div>
+              <div class="lot-card-id">LOT-RW-0108</div>
+              <div class="lot-card-name">Arabica Coffee</div>
+              <div class="lot-card-loc">Northern Province, Rwanda</div>
+              <div class="lot-tags">
+                <span class="tag tag-pend">Pending</span>
+                <span class="tag tag-org">Organic</span>
+                <span class="tag tag-ft">Fairtrade</span>
+              </div>
+              <div class="lot-meta">
+                <div>
+                  <div class="lm-lbl">Weight</div>
+                  <div class="lm-val">2.1t</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Grade</div>
+                  <div class="lm-val">Grade 1</div>
+                </div>
+                <div>
+                  <div class="lm-lbl">Moisture</div>
+                  <div class="lm-val">10.9%</div>
+                </div>
+              </div>
+              <div class="lot-supplier">Kigali Highland Farm · Harvest Apr 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TRADES ═══ -->
+      <div class="page" id="p-trades">
+        <div class="content">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <div>
+              <div style="font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--gold)">
+                Trades
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text3); margin-top: 2px">
+                Manage deals, contracts and payment terms
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn-ghost">Export CSV</button>
+              <button class="btn-primary">+ New Trade</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-bottom: 18px">
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Total Trades</div></div>
+              <div class="kpi-value">5</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Active</div></div>
+              <div class="kpi-value">1</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Total Value</div></div>
+              <div class="kpi-value">£68,730</div>
+              <div class="kpi-delta down">+£12,810 pending</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Avg. Margin</div></div>
+              <div class="kpi-value">16.3%</div>
+            </div>
+          </div>
+          <div class="spills">
+            <span class="spill active">All Trades</span>
+            <span class="spill">Draft</span>
+            <span class="spill">Confirmed</span>
+            <span class="spill">Active</span>
+            <span class="spill">Shipped</span>
+            <span class="spill">Completed</span>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">5 trades</div></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Trade ID</th>
+                    <th>Product</th>
+                    <th>Buyer</th>
+                    <th>Supplier</th>
+                    <th>Vol.</th>
+                    <th>Value</th>
+                    <th>Terms</th>
+                    <th>Margin</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="oid">TRD-2024-041</td>
+                    <td>Arabica Coffee</td>
+                    <td>Monmouth Coffee</td>
+                    <td>Yirgacheffe Coop</td>
+                    <td>3.2t</td>
+                    <td>£18,400</td>
+                    <td>FOB</td>
+                    <td class="up" style="font-weight: 600">14%</td>
+                    <td>
+                      <span class="badge b-transit">
+                        <span class="dot"></span>
+                        Active
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="oid">TRD-2024-040</td>
+                    <td>Cacao Paste</td>
+                    <td>Hotel Chocolat</td>
+                    <td>Ashanti Farms</td>
+                    <td>1.8t</td>
+                    <td>£9,720</td>
+                    <td>CIF</td>
+                    <td class="up" style="font-weight: 600">18%</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Shipped
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="oid">TRD-2024-039</td>
+                    <td>Robusta Coffee</td>
+                    <td>Grind Coffee</td>
+                    <td>Bugisu Cooperative</td>
+                    <td>5.0t</td>
+                    <td>£21,500</td>
+                    <td>EXW</td>
+                    <td class="up" style="font-weight: 600">11%</td>
+                    <td>
+                      <span class="badge b-processing">
+                        <span class="dot"></span>
+                        Confirmed
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="oid">TRD-2024-038</td>
+                    <td>Cacao Nibs</td>
+                    <td>Prestat London</td>
+                    <td>Abidjan Export Co.</td>
+                    <td>0.9t</td>
+                    <td>£6,300</td>
+                    <td>CIF</td>
+                    <td class="up" style="font-weight: 600">22%</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Completed
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="oid">TRD-2024-037</td>
+                    <td>Arabica Coffee</td>
+                    <td>Notes Coffee</td>
+                    <td>Kigali Highland Farm</td>
+                    <td>2.1t</td>
+                    <td>£12,810</td>
+                    <td>FOB</td>
+                    <td style="color: var(--text3)">—</td>
+                    <td>
+                      <span class="badge b-processing">
+                        <span class="dot"></span>
+                        Draft
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SHIPMENTS ═══ -->
+      <div class="page" id="p-ship">
+        <div class="content">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <div>
+              <div style="font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--gold)">
+                Shipments
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text3); margin-top: 2px">
+                Live tracking across all active shipments to UK &amp; EU
+              </div>
+            </div>
+            <button class="btn-primary">+ New Shipment</button>
+          </div>
+          <div class="kpi-grid" style="margin-bottom: 18px">
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Total Shipments</div></div>
+              <div class="kpi-value">3</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">In Transit</div></div>
+              <div class="kpi-value">2</div>
+              <div class="kpi-delta kpi-sub">avg 78% complete</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Next Arrival</div></div>
+              <div class="kpi-value">4 May</div>
+              <div class="kpi-delta kpi-sub">SHP-2024-017</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Compliance Issues</div></div>
+              <div class="kpi-value">1</div>
+              <div class="kpi-delta down">SHP-2024-016</div>
+            </div>
+          </div>
+          <div class="spills">
+            <span class="spill active">All</span>
+            <span class="spill">Active</span>
+            <span class="spill">In Transit</span>
+            <span class="spill">Completed</span>
+          </div>
+
+          <div class="shp-card">
+            <div class="shp-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px">
+                  <span class="shp-id">SHP-2024-018</span>
+                  <span class="badge b-transit">
+                    <span class="dot"></span>
+                    In Transit
+                  </span>
+                </div>
+                <div class="shp-name">Arabica Coffee · 3.2t</div>
+                <div class="shp-route">Accra, Ghana → Tilbury, London · Maersk</div>
+              </div>
+              <div class="shp-eta">
+                <div class="shp-eta-val">12 May 2026</div>
+                <div class="shp-eta-lbl">ETA</div>
+              </div>
+            </div>
+            <div class="rrow">
+              <div class="rn">
+                <div class="rdot done"></div>
+                <div class="rlbl">Origin</div>
+              </div>
+              <div class="rline done"></div>
+              <div class="rn">
+                <div class="rdot done"></div>
+                <div class="rlbl">Port Dep.</div>
+              </div>
+              <div class="rline done"></div>
+              <div class="rn">
+                <div class="rdot cur"></div>
+                <div class="rlbl">Transit</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">Pre-arrival</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">UK Arrival</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">Delivered</div>
+              </div>
+            </div>
+            <div class="prog-bar-full"><div class="prog-bar-fill" style="width: 68%"></div></div>
+            <div class="shp-foot">
+              <div class="shp-lot">
+                Lot:
+                <strong>LOT-GH-0441</strong>
+                · Buyer:
+                <strong>Monmouth Coffee</strong>
+              </div>
+              <div class="shp-pct">68% complete →</div>
+            </div>
+          </div>
+
+          <div class="shp-card">
+            <div class="shp-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px">
+                  <span class="shp-id">SHP-2024-017</span>
+                  <span class="badge b-transit">
+                    <span class="dot"></span>
+                    In Transit
+                  </span>
+                </div>
+                <div class="shp-name">Robusta Coffee · 5.0t</div>
+                <div class="shp-route">Addis Ababa, Ethiopia → Felixstowe, UK · CMA CGM</div>
+              </div>
+              <div class="shp-eta">
+                <div class="shp-eta-val">4 May 2026</div>
+                <div class="shp-eta-lbl">ETA</div>
+              </div>
+            </div>
+            <div class="rrow">
+              <div class="rn">
+                <div class="rdot done"></div>
+                <div class="rlbl">Origin</div>
+              </div>
+              <div class="rline done"></div>
+              <div class="rn">
+                <div class="rdot done"></div>
+                <div class="rlbl">Port Dep.</div>
+              </div>
+              <div class="rline done"></div>
+              <div class="rn">
+                <div class="rdot done"></div>
+                <div class="rlbl">Transit</div>
+              </div>
+              <div class="rline done"></div>
+              <div class="rn">
+                <div class="rdot cur"></div>
+                <div class="rlbl">Pre-arrival</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">UK Arrival</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">Delivered</div>
+              </div>
+            </div>
+            <div class="prog-bar-full"><div class="prog-bar-fill" style="width: 88%"></div></div>
+            <div class="shp-foot">
+              <div class="shp-lot">
+                Lot:
+                <strong>LOT-ET-0389</strong>
+                · Buyer:
+                <strong>Grind Coffee</strong>
+              </div>
+              <div class="shp-pct">88% complete →</div>
+            </div>
+          </div>
+
+          <div class="shp-card warn">
+            <div class="shp-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap">
+                  <span class="shp-id">SHP-2024-016</span>
+                  <span class="badge b-transit">
+                    <span class="dot"></span>
+                    Active
+                  </span>
+                  <span class="badge b-pending">
+                    <span class="dot"></span>
+                    Review
+                  </span>
+                </div>
+                <div class="shp-name">Cacao Paste · 1.8t</div>
+                <div class="shp-route">Abidjan, Ivory Coast → Tilbury, London · Hapag-Lloyd</div>
+              </div>
+              <div class="shp-eta">
+                <div class="shp-eta-val">28 May 2026</div>
+                <div class="shp-eta-lbl">ETA</div>
+              </div>
+            </div>
+            <div class="rrow">
+              <div class="rn">
+                <div class="rdot done"></div>
+                <div class="rlbl">Origin</div>
+              </div>
+              <div class="rline done"></div>
+              <div class="rn">
+                <div class="rdot cur"></div>
+                <div class="rlbl">Port Dep.</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">Transit</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">Pre-arrival</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">UK Arrival</div>
+              </div>
+              <div class="rline"></div>
+              <div class="rn">
+                <div class="rdot"></div>
+                <div class="rlbl">Delivered</div>
+              </div>
+            </div>
+            <div class="prog-bar-full"><div class="prog-bar-fill warn" style="width: 22%"></div></div>
+            <div class="shp-foot">
+              <div class="shp-lot">
+                Lot:
+                <strong>LOT-CI-0320</strong>
+                · Buyer:
+                <strong>Hotel Chocolat</strong>
+              </div>
+              <div class="shp-pct" style="color: #f59e0b">22% complete →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ COMPLIANCE ═══ -->
+      <div class="page" id="p-comp">
+        <div class="content">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <div>
+              <div style="font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--gold)">
+                Compliance Engine
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text3); margin-top: 2px">
+                EUDR documentation, chain of custody &amp; audit trails
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn-ghost">Run Audit</button>
+              <button class="btn-primary">+ New EUDR Pack</button>
+            </div>
+          </div>
+          <div class="alert-banner">
+            <span style="font-size: 14px">⚠️</span>
+            <div class="ab-text">
+              <strong>1 Compliance Pack Incomplete</strong>
+              — SHP-2024-016 (Cacao Paste) is missing geo-polygon data and EUDR declaration. Due: 20 May 2026.
+            </div>
+            <button class="ab-btn">Fix Now</button>
+          </div>
+          <div class="kpi-grid" style="margin-bottom: 18px">
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Total Packs</div></div>
+              <div class="kpi-value">3</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Compliant</div></div>
+              <div class="kpi-value">2</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Need Review</div></div>
+              <div class="kpi-value">1</div>
+              <div class="kpi-delta down">Action required</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><div class="kpi-label">Avg. Completion</div></div>
+              <div class="kpi-value">78%</div>
+            </div>
+          </div>
+          <div class="spills">
+            <span class="spill active">All Packs</span>
+            <span class="spill">Compliant</span>
+            <span class="spill">Review</span>
+          </div>
+
+          <div class="comp-card">
+            <div class="comp-head">
+              <div>
+                <div class="comp-id">COMP-2024-018</div>
+                <div class="comp-name">Arabica Coffee</div>
+                <div class="comp-route">SHP-2024-018 · LOT-GH-0441 · Monmouth Coffee</div>
+              </div>
+              <span class="badge b-delivered">
+                <span class="dot"></span>
+                Compliant
+              </span>
+            </div>
+            <div class="prog-bar-full"><div class="prog-bar-fill" style="width: 100%"></div></div>
+            <div class="comp-meta-row">
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Completion</div>
+                <div class="comp-meta-val">100% · 6/6 docs</div>
+              </div>
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Risk Level</div>
+                <div class="comp-meta-val risk-low">● LOW</div>
+              </div>
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Due</div>
+                <div class="comp-meta-val">10 May 2026</div>
+              </div>
+              <button class="btn-primary" style="margin-left: auto; padding: 7px 14px; font-size: 0.75rem">
+                Download Pack
+              </button>
+            </div>
+          </div>
+
+          <div class="comp-card">
+            <div class="comp-head">
+              <div>
+                <div class="comp-id">COMP-2024-017</div>
+                <div class="comp-name">Robusta Coffee</div>
+                <div class="comp-route">SHP-2024-017 · LOT-ET-0389 · Grind Coffee</div>
+              </div>
+              <span class="badge b-delivered">
+                <span class="dot"></span>
+                Compliant
+              </span>
+            </div>
+            <div class="prog-bar-full"><div class="prog-bar-fill" style="width: 100%"></div></div>
+            <div class="comp-meta-row">
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Completion</div>
+                <div class="comp-meta-val">100% · 6/6 docs</div>
+              </div>
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Risk Level</div>
+                <div class="comp-meta-val risk-low">● LOW</div>
+              </div>
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Due</div>
+                <div class="comp-meta-val">3 May 2026</div>
+              </div>
+              <button class="btn-primary" style="margin-left: auto; padding: 7px 14px; font-size: 0.75rem">
+                Download Pack
+              </button>
+            </div>
+          </div>
+
+          <div class="comp-card warn">
+            <div class="comp-head">
+              <div>
+                <div class="comp-id">COMP-2024-016</div>
+                <div class="comp-name">Cacao Paste</div>
+                <div class="comp-route">SHP-2024-016 · LOT-CI-0320 · Hotel Chocolat</div>
+              </div>
+              <span class="badge b-pending">
+                <span class="dot"></span>
+                Review
+              </span>
+            </div>
+            <div class="prog-bar-full"><div class="prog-bar-fill warn" style="width: 50%"></div></div>
+            <div class="comp-meta-row">
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Completion</div>
+                <div class="comp-meta-val risk-med">50% · 3/6 docs</div>
+              </div>
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Risk Level</div>
+                <div class="comp-meta-val risk-med">● MEDIUM</div>
+              </div>
+              <div class="comp-meta-item">
+                <div class="comp-meta-lbl">Due</div>
+                <div class="comp-meta-val" style="color: var(--red)">20 May 2026</div>
+              </div>
+              <button
+                class="btn-ghost"
+                style="margin-left: auto; border-color: rgba(245, 158, 11, 0.4); color: #f59e0b"
+              >
+                Complete →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ DOCUMENTS ═══ -->
+      <div class="page" id="p-docs">
+        <div class="content">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <div>
+              <div style="font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--gold)">
+                Documents
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text3); margin-top: 2px">
+                All documents, by shipment and buyer
+              </div>
+            </div>
+            <button class="btn-primary">+ Upload Document</button>
+          </div>
+          <div class="spills">
+            <span class="spill active">All</span>
+            <span class="spill">Certificates</span>
+            <span class="spill">Shipping</span>
+            <span class="spill">EUDR</span>
+          </div>
+          <div class="card">
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Document</th>
+                    <th>Type</th>
+                    <th>Shipment</th>
+                    <th>Buyer</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: 600; color: var(--beige)">Bill of Lading</td>
+                    <td style="color: var(--text3)">Shipping</td>
+                    <td class="oid">SHP-2024-018</td>
+                    <td>Monmouth Coffee</td>
+                    <td style="color: var(--text3)">28 Apr 2026</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Valid
+                      </span>
+                    </td>
+                    <td><button class="card-link">Download</button></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 600; color: var(--beige)">Phytosanitary Certificate</td>
+                    <td style="color: var(--text3)">Certificate</td>
+                    <td class="oid">LOT-GH-0441</td>
+                    <td>Monmouth Coffee</td>
+                    <td style="color: var(--text3)">27 Apr 2026</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Valid
+                      </span>
+                    </td>
+                    <td><button class="card-link">Download</button></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 600; color: var(--beige)">EUDR Declaration</td>
+                    <td style="color: var(--text3)">EUDR</td>
+                    <td class="oid">SHP-2024-018</td>
+                    <td>Monmouth Coffee</td>
+                    <td style="color: var(--text3)">26 Apr 2026</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Valid
+                      </span>
+                    </td>
+                    <td><button class="card-link">Download</button></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 600; color: var(--beige)">Certificate of Origin</td>
+                    <td style="color: var(--text3)">Certificate</td>
+                    <td class="oid">SHP-2024-017</td>
+                    <td>Grind Coffee</td>
+                    <td style="color: var(--text3)">20 Apr 2026</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Valid
+                      </span>
+                    </td>
+                    <td><button class="card-link">Download</button></td>
+                  </tr>
+                  <tr style="background: rgba(192, 57, 43, 0.05)">
+                    <td style="font-weight: 600; color: var(--red)">EUDR Declaration ⚠</td>
+                    <td style="color: var(--text3)">EUDR</td>
+                    <td class="oid">SHP-2024-016</td>
+                    <td>Hotel Chocolat</td>
+                    <td style="color: var(--text3)">—</td>
+                    <td>
+                      <span class="badge b-delayed">
+                        <span class="dot"></span>
+                        Missing
+                      </span>
+                    </td>
+                    <td>
+                      <button class="btn-primary" style="padding: 5px 12px; font-size: 0.72rem">Upload Now</button>
+                    </td>
+                  </tr>
+                  <tr style="background: rgba(192, 57, 43, 0.05)">
+                    <td style="font-weight: 600; color: var(--red)">Geo-polygon Data ⚠</td>
+                    <td style="color: var(--text3)">EUDR</td>
+                    <td class="oid">SHP-2024-016</td>
+                    <td>Hotel Chocolat</td>
+                    <td style="color: var(--text3)">—</td>
+                    <td>
+                      <span class="badge b-delayed">
+                        <span class="dot"></span>
+                        Missing
+                      </span>
+                    </td>
+                    <td>
+                      <button class="btn-primary" style="padding: 5px 12px; font-size: 0.72rem">Upload Now</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 600; color: var(--beige)">Insurance Certificate</td>
+                    <td style="color: var(--text3)">Insurance</td>
+                    <td class="oid">SHP-2024-018</td>
+                    <td>All</td>
+                    <td style="color: var(--text3)">28 Apr 2026</td>
+                    <td>
+                      <span class="badge b-delivered">
+                        <span class="dot"></span>
+                        Valid
+                      </span>
+                    </td>
+                    <td><button class="card-link">Download</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PRICING ═══ -->
+      <div class="page" id="p-price">
+        <div class="content">
+          <div
+            style="
+              font-family: var(--serif);
+              font-size: 1.4rem;
+              font-weight: 700;
+              color: var(--gold);
+              margin-bottom: 4px;
+            "
+          >
+            Pricing Engine
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text3); margin-bottom: 24px">
+            Live markets, price calculator, margin analysis
+          </div>
+          <div class="coming">
+            <div class="coming-icon">📊</div>
+            <div class="coming-title">Pricing Engine module coming soon</div>
+            <div class="coming-sub">This screen is in development</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PARTNERS ═══ -->
+      <div class="page" id="p-part">
+        <div class="content">
+          <div
+            style="
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 10px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            "
+          >
+            <div>
+              <div style="font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--gold)">
+                Partners
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text3); margin-top: 2px">
+                Buyers, suppliers, freight &amp; finance
+              </div>
+            </div>
+            <button class="btn-primary">+ Add Partner</button>
+          </div>
+          <div class="partner-grid">
+            <div class="partner-card">
+              <div class="p-emoji">☕</div>
+              <div class="p-name">Monmouth Coffee</div>
+              <div class="p-role">Buyer · London, UK</div>
+              <span class="badge b-delivered">
+                <span class="dot"></span>
+                Active
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">
+                2 active trades · £28,120 total
+              </div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">🍫</div>
+              <div class="p-name">Hotel Chocolat</div>
+              <div class="p-role">Buyer · London, UK</div>
+              <span class="badge b-pending">
+                <span class="dot"></span>
+                Review
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">Compliance pending · £9,720</div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">☕</div>
+              <div class="p-name">Grind Coffee</div>
+              <div class="p-role">Buyer · London, UK</div>
+              <span class="badge b-delivered">
+                <span class="dot"></span>
+                Active
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">1 active trade · £21,500</div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">🍫</div>
+              <div class="p-name">Prestat London</div>
+              <div class="p-role">Buyer · London, UK</div>
+              <span class="badge b-processing">
+                <span class="dot"></span>
+                Completed
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">1 completed · £6,300</div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">☕</div>
+              <div class="p-name">Notes Coffee</div>
+              <div class="p-role">Buyer · London, UK</div>
+              <span class="badge b-processing">
+                <span class="dot"></span>
+                Draft
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">1 draft trade · £12,810</div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">🌱</div>
+              <div class="p-name">Ashanti Farms Ltd</div>
+              <div class="p-role">Supplier · Ghana</div>
+              <span class="badge b-delivered">
+                <span class="dot"></span>
+                Active
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">
+                LOT-GH-0441 · Arabica · Organic
+              </div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">🌱</div>
+              <div class="p-name">Yirgacheffe Cooperative</div>
+              <div class="p-role">Supplier · Ethiopia</div>
+              <span class="badge b-delivered">
+                <span class="dot"></span>
+                Active
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">
+                LOT-ET-0389 · Robusta · Rainforest Alliance
+              </div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">🚢</div>
+              <div class="p-name">Maersk Line</div>
+              <div class="p-role">Freight · Copenhagen, DK</div>
+              <span class="badge b-transit">
+                <span class="dot"></span>
+                Partner
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">Primary carrier — SHP-2024-018</div>
+            </div>
+            <div class="partner-card">
+              <div class="p-emoji">🚢</div>
+              <div class="p-name">CMA CGM</div>
+              <div class="p-role">Freight · Marseille, FR</div>
+              <span class="badge b-transit">
+                <span class="dot"></span>
+                Partner
+              </span>
+              <div style="margin-top: 8px; font-size: 0.68rem; color: var(--text3)">Primary carrier — SHP-2024-017</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /main -->
+
+    <script>
+      // NAV
+      var PM = {
+        dash: "Dashboard",
+        src: "Sourcing",
+        trades: "Trades",
+        ship: "Shipments",
+        comp: "Compliance Engine",
+        docs: "Documents",
+        price: "Pricing Engine",
+        part: "Partners",
+      };
+      var PS = {
+        dash: "Operations overview",
+        src: "Supplier management & lot tracking",
+        trades: "Manage deals & contracts",
+        ship: "Live tracking — UK & EU destinations",
+        comp: "EUDR documentation & audit trails",
+        docs: "All documents by shipment & buyer",
+        price: "Live markets & margin analysis",
+        part: "Buyers, suppliers, freight & finance",
+      };
+
+      function go(k) {
+        Object.keys(PM).forEach(function (id) {
+          var pg = document.getElementById("p-" + id);
+          var nb = document.getElementById("nav-" + id);
+          if (pg) pg.classList.remove("active");
+          if (nb) nb.classList.remove("active");
+        });
+        var pg = document.getElementById("p-" + k);
+        var nb = document.getElementById("nav-" + k);
+        if (pg) pg.classList.add("active");
+        if (nb) nb.classList.add("active");
+        document.getElementById("pt").textContent = PM[k] || k;
+        document.getElementById("ps").innerHTML = (PS[k] || "") + ' · <span id="clock"></span>';
+        tick();
+        closeSidebar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // SIDEBAR OPEN/CLOSE
+      function closeSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sb-overlay").style.display = "none";
+      }
+      document.getElementById("menu-btn").addEventListener("click", function () {
+        var sb = document.getElementById("sidebar");
+        var overlay = document.getElementById("sb-overlay");
+        if (sb.classList.contains("open")) {
+          sb.classList.remove("open");
+          overlay.style.display = "none";
+        } else {
+          sb.classList.add("open");
+          overlay.style.display = "block";
+        }
+      });
+
+      // CLOCK
+      function tick() {
+        var now = new Date();
+        var timeStr = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        var dateStr = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+        document.querySelectorAll("#clock").forEach(function (el) { el.textContent = dateStr + " · " + timeStr + " UTC"; });
+        var hd = document.getElementById("hero-date");
+        if (hd) hd.textContent = dateStr + " · " + timeStr;
+        var g = document.getElementById("greet");
+        if (g) {
+          var h = now.getHours();
+          var salut = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+          g.textContent = salut + ", Dear Buyer";
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      // LIVE COMMODITY TICKER (indicative random-walk feed)
+      (function initTicker() {
+        var track = document.getElementById("live-ticker-track");
+        if (!track) return;
+        var instruments = [
+          { sym: "Arabica Coffee", unit: "¢/lb", px: 342.55, vol: 1.2 },
+          { sym: "Robusta Coffee", unit: "$/t",  px: 4210.0, vol: 12  },
+          { sym: "Cocoa (NY)",    unit: "$/t",  px: 8965.0, vol: 25  },
+          { sym: "Cocoa (London)",unit: "£/t",  px: 5820.0, vol: 18  },
+          { sym: "GBP / USD",     unit: "",     px: 1.2734, vol: 0.0009 },
+          { sym: "EUR / USD",     unit: "",     px: 1.0862, vol: 0.0008 },
+          { sym: "USD / XOF",     unit: "",     px: 604.15, vol: 0.6 },
+          { sym: "Brent Crude",   unit: "$/bbl",px: 82.14,  vol: 0.25 }
+        ];
+        function fmt(n, sym) {
+          if (sym.indexOf("/") > -1) return n.toFixed(4);
+          if (n >= 1000) return n.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+          return n.toFixed(2);
+        }
+        function render() {
+          var html = "";
+          instruments.forEach(function (i) {
+            if (i.prev === undefined) i.prev = i.px;
+            var ch = i.px - i.prev;
+            var pct = (ch / i.prev) * 100;
+            var cls = ch >= 0 ? "up" : "dn";
+            var arrow = ch >= 0 ? "▲" : "▼";
+            html += '<span class="lt-item"><span class="lt-dot"></span>'
+                  + '<span class="lt-sym">' + i.sym + '</span>'
+                  + '<span class="lt-px">' + fmt(i.px, i.sym) + (i.unit ? ' <span style="color:#9a8862;font-size:.7rem;font-weight:500">' + i.unit + '</span>' : '') + '</span>'
+                  + '<span class="lt-ch ' + cls + '">' + arrow + ' ' + Math.abs(ch).toFixed(i.sym.indexOf("/") > -1 ? 4 : 2) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%)</span>'
+                  + '</span>';
+          });
+          // duplicate for seamless marquee
+          track.innerHTML = html + html;
+        }
+        function step() {
+          instruments.forEach(function (i) {
+            i.prev = i.px;
+            var drift = (Math.random() - 0.5) * i.vol;
+            i.px = Math.max(0.0001, i.px + drift);
+          });
+          render();
+        }
+        render();
+        setInterval(step, 2500);
+      })();
+
+
+      // RESPONSIVE
+      function rsp() {
+        var btn = document.getElementById("menu-btn");
+        if (btn) btn.style.display = window.innerWidth <= 900 ? "flex" : "none";
+        if (window.innerWidth > 900) closeSidebar();
+      }
+      rsp();
+      window.addEventListener("resize", rsp);
+
+      // TABS
+      document.querySelectorAll(".spills").forEach(function (g) {
+        g.querySelectorAll(".spill").forEach(function (b) {
+          b.addEventListener("click", function () {
+            g.querySelectorAll(".spill").forEach(function (x) {
+              x.classList.remove("active");
+            });
+            this.classList.add("active");
+          });
+        });
+      });
+    </script>
+  <script src="/pages/i18n.js"></script>
+</body>
+</html>

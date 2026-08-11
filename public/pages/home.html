@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAAFRAL — African Coffee & Cocoa Trade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/pages/sequel.css">
+    <style>
+        /* Sequel — achromatic cinematic dark theme */
+        body {
+            font-family: var(--font-sans, 'Inter', sans-serif);
+            background: var(--color-void-black, #000);
+            color: var(--color-pure-white, #fff);
+            -webkit-font-smoothing: antialiased;
+            font-feature-settings: "ss01" on, "cv11" on;
+        }
+        a { color: inherit; text-decoration: none; }
+        .display-font { font-family: var(--font-sans, 'Inter', sans-serif); font-weight: 300; letter-spacing: -0.035em; }
+        .serif-accent { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+        /* Hero scrim — the only gradient in the system: a readability layer, not decoration */
+        .hero-bg {
+            background: linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.62) 42%, rgba(0,0,0,0.35) 100%), url('/images/coffee-hero.jpg') center/cover no-repeat;
+        }
+        .nav-link { transition: color 0.3s var(--ease); }
+        .nav-link:hover { color: var(--color-pure-white); }
+        .card-hover { transition: transform 0.5s var(--ease), border-color 0.5s var(--ease); }
+        .card-hover:hover { transform: translateY(-6px); border-color: var(--hairline-strong); }
+        .dot-pulse { animation: dotPulse 2.6s var(--ease) infinite; }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.35; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        /* Minimalist illustration tile — replaces photographic placeholders */
+        .illus-tile {
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 50% 42%, rgba(245,245,240,0.07), transparent 68%);
+            border-bottom: 1px solid var(--hairline);
+        }
+        .illus-tile svg { width: 84px; height: 84px; color: var(--color-lamp-cream); opacity: 0.92; }
+        /* Country flag chip */
+        .flag-chip {
+            width: 56px; height: 42px;
+            display: block;
+            object-fit: cover;
+            border: 1px solid var(--hairline-strong);
+            border-radius: 6px;
+        }
+        .brand-mark { color: var(--color-lamp-cream); }
+    </style>
+    <style>
+      html, body { max-width: 100%; overflow-x: hidden; }
+      iframe, img, video, canvas, table { max-width: 100%; }
+    </style>
+  </head>
+<body class="bg-black text-white">
+    <!-- NAVBAR (hidden — parent provides unified header) -->
+    <nav class="hidden"></nav>
+
+
+    <!-- HERO -->
+    <section id="boutique" class="hero-bg min-h-screen flex items-center pt-8 pb-16">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="max-w-2xl text-white">
+                <div class="sq-badge mb-7">
+                    <span class="w-2 h-2 rounded-full dot-pulse" style="background: var(--color-lamp-cream);"></span>
+                    DIRECT FROM AFRICAN ORIGINS
+                </div>
+                <h1 class="display-font text-4xl sm:text-5xl md:text-7xl leading-[1.04] mb-7">
+                    Coffee &amp; Cocoa.<br>
+                    Traceable. <span class="serif-accent">Ethical.</span><br>
+                    Farm to Cup.
+                </h1>
+                <p class="text-base sm:text-xl max-w-md mb-8 sm:mb-10 leading-relaxed" style="color: var(--color-smoke);">
+                    Premium specialty coffee and cocoa from Kenya, Uganda, Côte d'Ivoire, Ghana and beyond.
+                    Powered by AI trade agents and full EUDR traceability.
+                </p>
+
+                <div class="flex flex-wrap gap-3 sm:gap-4">
+                    <a href="/product" target="_top" class="sq-btn w-full sm:w-auto text-center">Explore the Green Coffee</a>
+                    <a href="/agents" target="_top" class="sq-btn sq-btn--ghost w-full sm:w-auto text-center">Talk to an AI Trade Agent</a>
+                </div>
+
+                <div class="mt-10 sm:mt-12 flex flex-wrap items-center gap-6 sm:gap-12 text-sm">
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-light" style="color: var(--color-lamp-cream);">8</div>
+                        <div class="sq-label mt-1.5">African Origins</div>
+                    </div>
+                    <div class="w-px h-10" style="background: var(--hairline-strong);"></div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-light" style="color: var(--color-lamp-cream);">100%</div>
+                        <div class="sq-label mt-1.5">EUDR Traceable</div>
+                    </div>
+                    <div class="w-px h-10 hidden sm:block" style="background: var(--hairline-strong);"></div>
+                    <div class="hidden sm:block">
+                        <div class="text-3xl sm:text-4xl font-light" style="color: var(--color-lamp-cream);">13</div>
+                        <div class="sq-label mt-1.5">AI Trade Agents</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS (moved under the hero) -->
+    <section class="bg-black py-14 sm:py-20 border-t" style="border-color: var(--hairline);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="sq-card overflow-hidden card-hover cursor-pointer" role="link" tabindex="0" onclick="openCoffee()" onkeydown="if(event.key==='Enter')openCoffee()">
+                    <div class="illus-tile h-40 sm:h-64">
+                        <!-- Coffee cherry branch -->
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 6c9 3 16 12 20 26"/>
+                            <circle cx="30" cy="34" r="4"/>
+                            <circle cx="22" cy="23" r="4"/>
+                            <circle cx="14" cy="13" r="3.4"/>
+                            <path d="M30 30l3-3M22 19l3-3M14 9.6l2.6-2.6"/>
+                            <path d="M33 40c4-1 6-4 6-8-4 0-7 2-8 5"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <div class="sq-label" style="color: var(--color-lamp-cream);"><img src="/flags/ke.svg" alt="" style="width:18px;height:13px;display:inline-block;vertical-align:middle;margin-right:6px;border-radius:2px"> Kenya • Grade AA</div>
+                        <div class="font-medium text-xl mt-1.5">Nyeri AA Washed Espresso</div>
+                        <div class="mt-1" style="color: var(--color-smoke);">$28 / 250g</div>
+                    </div>
+                </div>
+                <div class="sq-card overflow-hidden card-hover">
+                    <div class="illus-tile h-40 sm:h-64">
+                        <!-- Cocoa pod -->
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M24 6c7 0 13 8 13 18S31 42 24 42 11 34 11 24 17 6 24 6z"/>
+                            <path d="M24 6.5v35M17 9c1.5 6 1.5 24 0 30M31 9c-1.5 6-1.5 24 0 30"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <div class="sq-label" style="color: var(--color-lamp-cream);"><img src="/flags/ci.svg" alt="" style="width:18px;height:13px;display:inline-block;vertical-align:middle;margin-right:6px;border-radius:2px"> Côte d'Ivoire</div>
+                        <div class="font-medium text-xl mt-1.5">Fine Flavour Cocoa Paste</div>
+                        <div class="mt-1" style="color: var(--color-smoke);">$42 / kg</div>
+                    </div>
+                </div>
+        </div>
+    </section>
+
+    <!-- PARTNERS & BACKERS -->
+    <div class="py-8 bg-black border-y" style="border-color: var(--hairline);">
+        <div class="max-w-7xl mx-auto px-6">
+            <p class="sq-label text-center mb-6">Trusted by forward-thinking institutions</p>
+            <div class="flex flex-wrap justify-center items-center gap-x-10 gap-y-6">
+                <a href="https://www.lvlup.vc/" target="_blank" rel="noopener" class="nav-link text-lg" style="color: var(--color-smoke);">Lvlup Ventures</a>
+                <a href="https://empowerly.com/" target="_blank" rel="noopener" class="nav-link text-lg" style="color: var(--color-smoke);">Empowerly</a>
+                <a href="https://nextunicorn.fund/" target="_blank" rel="noopener" class="nav-link text-lg" style="color: var(--color-smoke);">NextUnicorn</a>
+                <a href="https://www.blue-factory.eu/" target="_blank" rel="noopener" class="nav-link text-lg" style="color: var(--color-smoke);">Blue Factory London</a>
+                <a href="https://govclab.com/" target="_blank" rel="noopener" class="nav-link text-lg" style="color: var(--color-smoke);">GovC Lab · Venture Institute</a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ORIGINS -->
+    <section id="origins" class="py-16 sm:py-24 bg-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="mb-10 sm:mb-14">
+                <span class="sq-label" style="color: var(--color-lamp-cream);">Origins</span>
+                <h2 class="display-font text-3xl sm:text-5xl mt-3">Proud African <span class="serif-accent">Origins</span></h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6" id="origins-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t py-14 sm:py-20" style="border-color: var(--hairline); color: var(--color-smoke);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-4 gap-10 md:gap-12">
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-3 mb-6">
+                    <svg class="brand-mark" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <g transform="rotate(35 12 12)"><ellipse cx="12" cy="12" rx="6.5" ry="9.5"/><path d="M12 2.5c-3 4.5-3 14.5 0 19"/></g>
+                    </svg>
+                    <span class="text-3xl font-medium tracking-tight text-white">CAAFRAL</span>
+                </div>
+                <p class="max-w-sm leading-relaxed">Bridging African excellence to the world with transparency, technology, and trust.</p>
+
+                <div class="mt-10">
+                    <p class="sq-label mb-4">Backed by</p>
+                    <div class="flex gap-6 text-sm text-white">
+                        <div>LVLUP.vc</div>
+                        <div>Blue Factory</div>
+                        <div>London Africa</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="font-medium mb-6 text-white">Platform</div>
+                <div class="space-y-3 text-sm">
+                    <div onclick="window.location.href='/agents'" class="cursor-pointer nav-link">AI Agents</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="font-medium mb-6 text-white">Contact</div>
+                <div class="space-y-3 text-sm">
+                    <a href="mailto:business@caafral.com" class="nav-link">business@caafral.com</a>
+                    <div class="pt-4">
+                        <a href="https://cal.com/clenat-desirelle-vwhbbl/30min" target="_blank" class="sq-btn sq-btn--ghost text-sm">Schedule Demo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center text-xs mt-20" style="color: var(--color-smoke); opacity: 0.7;">
+            © 2026 CAAFRAL • Ethical Trade from Africa
+        </div>
+    </footer>
+
+    <script>
+        // Tailwind script already included via CDN
+
+        function openCoffee() {
+            // Escape the iframe so the parent app navigates to the coffee page.
+            (window.top || window).location.href = '/product';
+        }
+
+
+        // Populate origins
+        const origins = [
+            {flag: "ke", name: "Kenya", product: "AA Top Grade"},
+            {flag: "ug", name: "Uganda", product: "Bugisu Arabica"},
+            {flag: "ci", name: "Côte d'Ivoire", product: "Fine Flavour Cocoa"},
+            {flag: "gh", name: "Ghana", product: "Premium Cocoa"},
+            {flag: "et", name: "Ethiopia", product: "Yirgacheffe & Guji"},
+            {flag: "tz", name: "Tanzania", product: "Kilimanjaro Arabica"},
+            {flag: "cm", name: "Cameroon", product: "Douala Cocoa"},
+            {flag: "rw", name: "Rwanda", product: "Bourbon Arabica"},
+        ];
+
+        function renderOrigins() {
+            const container = document.getElementById('origins-grid');
+            container.innerHTML = origins.map(o => `
+                <div class="sq-card p-6 sm:p-8 text-center">
+                    <img class="flag-chip mx-auto mb-6" src="/flags/${o.flag}.svg" alt="Flag of ${o.name}" loading="lazy">
+                    <div class="font-medium text-lg sm:text-2xl text-white">${o.name}</div>
+                    <div class="mt-1" style="color: var(--color-lamp-cream);">${o.product}</div>
+                </div>
+            `).join('');
+        }
+
+        // Init
+        window.onload = () => {
+            renderOrigins();
+
+            console.log('%cCAAFRAL Platform ready for Vercel deployment', 'color:#f5f5f0; font-size:13px; font-family:monospace');
+        };
+    </script>
+<script src="/pages/i18n.js"></script>
+</body>
+</html>
